@@ -1,0 +1,42 @@
+# Node
+node_modules/
+dist/
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Local DB
+*.db
+*.db-shm
+*.db-wal
+
+# Env
+.env
+.env.local
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright
+.playwright-mcp/
+
+# Expo (old)
+.expo/
+
+# Git worktrees
+.worktrees/
+
+# Agent skills (contain personal context — Supabase project ID, identity)
+skills/
+
+# Superpowers brainstorming artifacts (local tool state)
+.superpowers/
+
+# Reference / scratch images
+reference.png
