@@ -11,6 +11,7 @@ export interface Person {
   familyTreeIds: string[];
   story: string;
   alwaysInSync?: boolean;  // last contact always treated as today; user resets to unset
+  avatarUrl?: string;      // Supabase Storage public URL
   createdAt: string;
   updatedAt: string;
 }
@@ -23,6 +24,7 @@ export interface Relationship {
   startYear?: number;
   endYear?: number;
   notes: string;
+  anniversaryDate?: string; // YYYY-MM-DD — used for spouse anniversaries
   createdAt: string;
 }
 

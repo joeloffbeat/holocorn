@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
 import type { Person, RelationshipWithPerson, CreateRelationshipInput, Interaction, CreateInteractionInput } from '../types';
 import { colors, spacing } from '../theme/tokens';
-import { getRelationshipsForPerson } from '../db/RelationshipRepository';
-import { createRelationship } from '../db/RelationshipRepository';
+import { getRelationshipsForPerson, createRelationship, updateRelationship, deleteRelationship } from '../db/RelationshipRepository';
 import RelationshipFormModal from './RelationshipFormModal';
 import { formatDateShort } from '../utils/dates';
-import { getInteractionsForPerson, createInteraction, deleteInteraction } from '../db/InteractionRepository';
+import { getInteractionsForPerson, createInteraction, updateInteraction, deleteInteraction } from '../db/InteractionRepository';
 import InteractionFormModal from './InteractionFormModal';
 import { getAllPersons, updatePerson } from '../db/PersonRepository';
 
@@ -34,11 +33,52 @@ function initials(name: string) {
   return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
 }
 
+function InteractionHeatmap({ interactions }: { interactions: Interaction[] }) {
+  const dates = new Set(interactions.map(i => i.date));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Build 52 weeks × 7 days (oldest week left, day 0=oldest in week)
+  const weeks: { date: string; active: boolean }[][] = [];
+  for (let w = 51; w >= 0; w--) {
+    const week: { date: string; active: boolean }[] = [];
+    for (let d = 6; d >= 0; d--) {
+      const dt = new Date(today);
+      dt.setDate(today.getDate() - (w * 7 + d));
+      const iso = dt.toISOString().slice(0, 10);
+      week.push({ date: iso, active: dates.has(iso) });
+    }
+    weeks.push(week);
+  }
+
+  return (
+    <div style={{ display: 'flex', gap: 1, overflowX: 'hidden' }}>
+      {weeks.map((week, wi) => (
+        <div key={wi} style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          {week.map((cell, di) => (
+            <div
+              key={di}
+              title={cell.date}
+              style={{
+                width: 4, height: 4,
+                background: cell.active ? 'rgba(200,160,32,0.65)' : 'rgba(200,160,32,0.07)',
+                borderRadius: 1,
+              }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonChanged }: Props) {
   const [relationships, setRelationships] = useState<RelationshipWithPerson[]>([]);
   const [showRelForm, setShowRelForm] = useState(false);
+  const [editRelationship, setEditRelationship] = useState<RelationshipWithPerson | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [showInteractionForm, setShowInteractionForm] = useState(false);
+  const [editInteraction, setEditInteraction] = useState<Interaction | null>(null);
   const [showAllInteractions, setShowAllInteractions] = useState(false);
   const [personMap, setPersonMap] = useState<Map<string, Person>>(new Map());
 
@@ -57,15 +97,30 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
     setPersonMap(new Map(allPersons.map(p => [p.id, p])));
   }
 
-  async function handleSaveRel(data: CreateRelationshipInput) {
-    await createRelationship(data);
+  async function handleSaveRel(data: CreateRelationshipInput, existingId?: string) {
+    if (existingId) {
+      await updateRelationship(existingId, data);
+    } else {
+      await createRelationship(data);
+    }
     setShowRelForm(false);
+    setEditRelationship(null);
     loadData();
   }
 
-  async function handleSaveInteraction(data: CreateInteractionInput) {
-    await createInteraction(data);
+  async function handleDeleteRel(id: string) {
+    await deleteRelationship(id);
+    loadData();
+  }
+
+  async function handleSaveInteraction(data: CreateInteractionInput, existingId?: string) {
+    if (existingId) {
+      await updateInteraction(existingId, data);
+    } else {
+      await createInteraction(data);
+    }
     setShowInteractionForm(false);
+    setEditInteraction(null);
     const updated = await getInteractionsForPerson(person.id);
     setInteractions(updated);
   }
@@ -105,16 +160,24 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
         {/* Avatar + name */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <div style={{
-            width: 48, height: 48, borderRadius: '50%',
-            background: `rgba(${avatarColor === colors.nodeLiving ? '60,179,113' : avatarColor === colors.nodeHistorical ? '200,160,32' : '240,224,196'},0.12)`,
-            border: `1px solid ${avatarColor}`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 14, fontWeight: 'bold', color: avatarColor,
-            flexShrink: 0,
-          }}>
-            {initials(person.name)}
-          </div>
+          {person.avatarUrl ? (
+            <img
+              src={person.avatarUrl}
+              alt={person.name}
+              style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: `1px solid ${avatarColor}`, flexShrink: 0 }}
+            />
+          ) : (
+            <div style={{
+              width: 48, height: 48, borderRadius: '50%',
+              background: `rgba(${avatarColor === colors.nodeLiving ? '60,179,113' : avatarColor === colors.nodeHistorical ? '200,160,32' : '240,224,196'},0.12)`,
+              border: `1px solid ${avatarColor}`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 14, fontWeight: 'bold', color: avatarColor,
+              flexShrink: 0,
+            }}>
+              {initials(person.name)}
+            </div>
+          )}
           <div>
             <div style={{ fontSize: 15, fontWeight: 'bold', color: colors.text, lineHeight: 1.2 }}>{person.name}</div>
             <div style={{ fontSize: 8, marginTop: 4, display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -188,9 +251,21 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
                 }} />
                 <span style={{ color: colors.text }}>{rel.person.name}</span>
               </div>
-              <span style={{ fontSize: 9, color: colors.goldDim, letterSpacing: 0.5 }}>
-                {REL_TYPE_LABEL[rel.type]}
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 9, color: colors.goldDim, letterSpacing: 0.5 }}>
+                  {REL_TYPE_LABEL[rel.type]}
+                </span>
+                <button
+                  onClick={() => { setEditRelationship(rel); setShowRelForm(true); }}
+                  title="Edit relationship"
+                  style={{ background: 'none', border: 'none', color: 'rgba(200,160,32,0.4)', fontSize: 10, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
+                >✎</button>
+                <button
+                  onClick={() => handleDeleteRel(rel.id)}
+                  title="Delete relationship"
+                  style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.4)', fontSize: 11, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
+                >×</button>
+              </div>
             </div>
           ))}
 
@@ -222,11 +297,18 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
               </button>
             )}
           </div>
+
+          {/* Activity heatmap — past 52 weeks */}
+          {interactions.length > 0 && (
+            <div style={{ marginBottom: 10 }}>
+              <InteractionHeatmap interactions={interactions} />
+            </div>
+          )}
+
           {interactions.length === 0 && (
             <div style={{ fontSize: 10, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic' }}>No interactions logged.</div>
           )}
           {(showAllInteractions ? interactions : interactions.slice(0, 5)).map(i => {
-            // All people present: primary person (if not the current panel's person) + participants
             const otherIds = [
               ...(i.personId !== person.id ? [i.personId] : []),
               ...i.participantIds.filter(id => id !== person.id),
@@ -238,13 +320,14 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
                   <span style={{ color: colors.goldDim, fontSize: 8, letterSpacing: 1, textTransform: 'uppercase' }}>{i.type}</span>
                   <span style={{ color: colors.textFaint, fontSize: 9 }}>{i.date}</span>
                   <button
+                    onClick={() => { setEditInteraction(i); setShowInteractionForm(true); }}
+                    title="Edit interaction"
+                    style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'rgba(200,160,32,0.4)', fontSize: 10, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
+                  >✎</button>
+                  <button
                     onClick={() => handleDeleteInteraction(i.id)}
                     title="Delete interaction"
-                    style={{
-                      marginLeft: 'auto', background: 'none', border: 'none',
-                      color: 'rgba(200,80,80,0.4)', fontSize: 11, cursor: 'pointer',
-                      padding: '0 2px', lineHeight: 1,
-                    }}
+                    style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.4)', fontSize: 11, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
                   >×</button>
                 </div>
                 {others.length > 0 && (
@@ -322,17 +405,19 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
 
       {showRelForm && (
         <RelationshipFormModal
-          fromPerson={person}
+          fromPerson={editRelationship ? null : person}
+          relationship={editRelationship}
           onSave={handleSaveRel}
-          onClose={() => setShowRelForm(false)}
+          onClose={() => { setShowRelForm(false); setEditRelationship(null); }}
         />
       )}
       {showInteractionForm && (
         <InteractionFormModal
           personId={person.id}
           personName={person.name}
+          interaction={editInteraction ?? undefined}
           onSave={handleSaveInteraction}
-          onClose={() => setShowInteractionForm(false)}
+          onClose={() => { setShowInteractionForm(false); setEditInteraction(null); }}
         />
       )}
     </div>

@@ -77,6 +77,23 @@ export async function createInteraction(input: CreateInteractionInput): Promise<
   return rowToInteraction(data);
 }
 
+export async function updateInteraction(id: string, input: Omit<CreateInteractionInput, 'personId'>): Promise<Interaction> {
+  const updates = {
+    participant_ids: input.participantIds ?? [],
+    type: input.type,
+    date: input.date,
+    notes: input.notes ?? '',
+  };
+  const { data, error } = await supabase
+    .from('interactions')
+    .update(updates)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw error;
+  return rowToInteraction(data);
+}
+
 export async function deleteInteraction(id: string): Promise<void> {
   const { error } = await supabase.from('interactions').delete().eq('id', id);
   if (error) throw error;

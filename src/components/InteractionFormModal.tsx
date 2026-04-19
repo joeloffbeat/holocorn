@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
-import type { InteractionType, CreateInteractionInput, Person } from '../types';
+import type { InteractionType, CreateInteractionInput, Person, Interaction } from '../types';
 import { colors } from '../theme/tokens';
 import { getAllPersons } from '../db/PersonRepository';
 
 interface Props {
   personId: string;
   personName: string;
-  onSave: (data: CreateInteractionInput) => Promise<void>;
+  interaction?: Interaction; // pre-fill for edit mode
+  onSave: (data: CreateInteractionInput, existingId?: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -16,13 +17,14 @@ function initials(name: string) {
   return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
 }
 
-export default function InteractionFormModal({ personId, personName, onSave, onClose }: Props) {
-  const [type, setType] = useState<InteractionType>('call');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [notes, setNotes] = useState('');
+export default function InteractionFormModal({ personId, personName, interaction, onSave, onClose }: Props) {
+  const isEdit = !!interaction;
+  const [type, setType] = useState<InteractionType>(interaction?.type ?? 'call');
+  const [date, setDate] = useState(interaction?.date ?? new Date().toISOString().slice(0, 10));
+  const [notes, setNotes] = useState(interaction?.notes ?? '');
   const [saving, setSaving] = useState(false);
   const [allPersons, setAllPersons] = useState<Person[]>([]);
-  const [participantIds, setParticipantIds] = useState<string[]>([]);
+  const [participantIds, setParticipantIds] = useState<string[]>(interaction?.participantIds ?? []);
   const [showPicker, setShowPicker] = useState(false);
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function InteractionFormModal({ personId, personName, onSave, onC
   async function handleSave() {
     if (!date) return;
     setSaving(true);
-    await onSave({ personId, participantIds, type, date, notes });
+    await onSave({ personId, participantIds, type, date, notes }, interaction?.id);
     setSaving(false);
   }
 
@@ -79,7 +81,7 @@ export default function InteractionFormModal({ personId, personName, onSave, onC
         display: 'flex', flexDirection: 'column',
       }}>
         <div style={{ padding: '18px 20px 14px', fontSize: 10, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid rgba(200,160,32,0.12)` }}>
-          // LOG INTERACTION · {personName.toUpperCase()}
+          // {isEdit ? 'EDIT' : 'LOG'} INTERACTION · {personName.toUpperCase()}
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -224,7 +226,7 @@ export default function InteractionFormModal({ personId, personName, onSave, onC
               cursor: date ? 'pointer' : 'default',
             }}
           >
-            {saving ? 'SAVING...' : 'LOG'}
+            {saving ? 'SAVING...' : isEdit ? 'SAVE CHANGES' : 'LOG'}
           </button>
         </div>
       </div>

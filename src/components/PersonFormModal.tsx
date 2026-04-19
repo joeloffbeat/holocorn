@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Person, PersonType, CreatePersonInput } from '../types';
 import { colors } from '../theme/tokens';
+import { supabase } from '../db/supabase';
 
 interface Props {
   person?: Person | null;
@@ -14,6 +15,9 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
   const [birthDate, setBirthDate] = useState(person?.birthDate ?? '');
   const [deathDate, setDeathDate] = useState(person?.deathDate ?? '');
   const [story, setStory] = useState(person?.story ?? '');
+  const [avatarUrl, setAvatarUrl] = useState(person?.avatarUrl ?? '');
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (person) {
@@ -22,8 +26,21 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
       setBirthDate(person.birthDate ?? '');
       setDeathDate(person.deathDate ?? '');
       setStory(person.story);
+      setAvatarUrl(person.avatarUrl ?? '');
     }
   }, [person]);
+
+  async function handleAvatarFile(file: File) {
+    setUploading(true);
+    const ext = file.name.split('.').pop() ?? 'jpg';
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
+    if (!error) {
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+      setAvatarUrl(data.publicUrl);
+    }
+    setUploading(false);
+  }
 
   function handleSave() {
     if (!name.trim()) return;
@@ -34,6 +51,7 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
       deathDate: (type !== 'living' && deathDate) ? deathDate : undefined,
       familyTreeIds: person?.familyTreeIds ?? [],
       story,
+      avatarUrl: avatarUrl || undefined,
     });
   }
 
@@ -133,6 +151,52 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
               onChange={e => setStory(e.target.value)}
               placeholder="Narrative biography..."
             />
+          </div>
+
+          {/* Avatar image */}
+          <div>
+            <label style={labelStyle}>Avatar Image <span style={{ color: colors.goldDim }}>(optional)</span></label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              {avatarUrl && (
+                <img
+                  src={avatarUrl}
+                  alt="avatar"
+                  style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', border: `1px solid rgba(200,160,32,0.3)` }}
+                />
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (file) handleAvatarFile(file);
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                style={{
+                  flex: 1, padding: '7px',
+                  background: 'transparent',
+                  border: `1px dashed rgba(200,160,32,0.3)`,
+                  color: uploading ? colors.textFaint : colors.goldDim,
+                  fontSize: 9, letterSpacing: 1.5, cursor: uploading ? 'default' : 'pointer',
+                }}
+              >
+                {uploading ? 'UPLOADING...' : avatarUrl ? 'CHANGE IMAGE' : 'UPLOAD IMAGE'}
+              </button>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  onClick={() => setAvatarUrl('')}
+                  style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.5)', fontSize: 11, cursor: 'pointer', padding: '0 4px' }}
+                  title="Remove image"
+                >×</button>
+              )}
+            </div>
           </div>
         </div>
 

@@ -233,6 +233,29 @@ function renderOrthogonalEdges(
   return coupleBarPairs;
 }
 
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+function addGenLabels(
+  g: d3.Selection<SVGGElement, unknown, null, undefined>,
+  nodes: d3.HierarchyPointNode<TreeNode>[],
+  labelX: number,
+) {
+  const depthY = new Map<number, number>();
+  for (const n of nodes) depthY.set(n.depth, n.y);
+  depthY.forEach((y, depth) => {
+    g.append('text')
+      .attr('x', labelX)
+      .attr('y', y)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', 'end')
+      .attr('fill', 'rgba(200,160,32,0.22)')
+      .attr('font-size', 9)
+      .attr('font-family', "'Courier New', monospace")
+      .attr('letter-spacing', 2)
+      .text(`GEN ${ROMAN[depth] ?? depth + 1}`);
+  });
+}
+
 type TreeMode = 'base' | 'all';
 
 interface ComponentInfo {
@@ -390,6 +413,7 @@ export default function FamilyTreeView() {
       .attr('font-family', "'Courier New', monospace")
       .text(d => d.data.person.name.split(' ')[0]);
 
+    addGenLabels(g, renderedNodes, minX - 20);
     renderSpouseNodes(g, renderedNodes, persons, relationships, basePerson, nodeW, hGap, setSelected, coupleBarPairs);
   }
 
@@ -465,6 +489,8 @@ export default function FamilyTreeView() {
         .attr('font-size', 9).attr('font-family', "'Courier New', monospace")
         .text(d => d.data.person.name.split(' ')[0]);
 
+      const subMinX = Math.min(...nodes.map(n => n.x));
+      addGenLabels(subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>, nodes, subMinX - 20);
       renderSpouseNodes(subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>, nodes, persons, relationships, null, nodeW, hGap, setSelected, subCoupleBarPairs);
 
       currentX += treeW + treeSepGap;

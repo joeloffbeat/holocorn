@@ -21,9 +21,10 @@ export function formatDateShort(iso: string): string {
  * { daysUntil, displayDate } for the next occurrence of that birthday.
  * Returns null if the date is year-only (no month).
  */
-export function getNextBirthday(birthDate: string): { daysUntil: number; displayDate: string } | null {
+export function getNextBirthday(birthDate: string): { daysUntil: number; displayDate: string; turningAge: number | null } | null {
   const parts = birthDate.split('-');
   if (parts.length < 2) return null;
+  const birthYear = parseInt(parts[0], 10);
   const month = parseInt(parts[1], 10) - 1;
   const day = parts.length >= 3 ? parseInt(parts[2], 10) : 1;
 
@@ -34,11 +35,36 @@ export function getNextBirthday(birthDate: string): { daysUntil: number; display
   if (next < today) next = new Date(today.getFullYear() + 1, month, day);
 
   const daysUntil = Math.ceil((next.getTime() - today.getTime()) / 86_400_000);
+  const turningAge = !isNaN(birthYear) ? next.getFullYear() - birthYear : null;
   const displayDate = parts.length >= 3
     ? `${parseInt(parts[2], 10)} ${MONTHS_SHORT[month]}`
     : MONTHS_SHORT[month];
 
-  return { daysUntil, displayDate };
+  return { daysUntil, displayDate, turningAge };
+}
+
+/**
+ * Given a YYYY-MM-DD anniversary date, returns the next occurrence with years count.
+ */
+export function getNextAnniversary(anniversaryDate: string): { daysUntil: number; displayDate: string; years: number } | null {
+  if (!anniversaryDate) return null;
+  const parts = anniversaryDate.split('-');
+  if (parts.length < 3) return null;
+  const startYear = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10) - 1;
+  const day = parseInt(parts[2], 10);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let next = new Date(today.getFullYear(), month, day);
+  if (next < today) next = new Date(today.getFullYear() + 1, month, day);
+
+  const daysUntil = Math.ceil((next.getTime() - today.getTime()) / 86_400_000);
+  const years = next.getFullYear() - startYear;
+  const displayDate = `${day} ${MONTHS_SHORT[month]}`;
+
+  return { daysUntil, displayDate, years };
 }
 
 /**

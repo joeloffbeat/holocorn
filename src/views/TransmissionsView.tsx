@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import type { Person } from '../types';
+import type { Person, Relationship } from '../types';
 import { colors } from '../theme/tokens';
 import { getAllPersons } from '../db/PersonRepository';
-import { getNextBirthday } from '../utils/dates';
+import { getAllRelationships } from '../db/RelationshipRepository';
+import { getNextBirthday, getNextAnniversary } from '../utils/dates';
 import PersonDetailPanel from '../components/PersonDetailPanel';
 import PersonFormModal from '../components/PersonFormModal';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
@@ -13,6 +14,16 @@ interface BirthdayEntry {
   person: Person;
   daysUntil: number;
   displayDate: string;
+  turningAge: number | null;
+}
+
+interface AnniversaryEntry {
+  rel: Relationship;
+  person1: Person;
+  person2: Person;
+  daysUntil: number;
+  displayDate: string;
+  years: number;
 }
 
 function initials(name: string) {
@@ -27,12 +38,16 @@ const TYPE_COLOR: Record<Person['type'], string> = {
 
 export default function TransmissionsView() {
   const [persons, setPersons] = useState<Person[]>([]);
+  const [relationships, setRelationships] = useState<Relationship[]>([]);
   const [selected, setSelected] = useState<Person | null>(null);
   const [editTarget, setEditTarget] = useState<Person | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ person: Person; relCount: number } | null>(null);
 
-  useEffect(() => { getAllPersons().then(setPersons); }, []);
+  useEffect(() => {
+    getAllPersons().then(setPersons);
+    getAllRelationships().then(setRelationships);
+  }, []);
 
   async function handleUpdate(data: CreatePersonInput) {
     if (!editTarget) return;
@@ -57,6 +72,8 @@ export default function TransmissionsView() {
     getAllPersons().then(setPersons);
   }
 
+  const personMap = new Map(persons.map(p => [p.id, p]));
+
   const entries: BirthdayEntry[] = persons
     .map(p => {
       if (!p.birthDate) return null;
@@ -71,6 +88,20 @@ export default function TransmissionsView() {
   const thisWeek = entries.filter(e => e.daysUntil <= 7);
   const thisMonth = entries.filter(e => e.daysUntil > 7 && e.daysUntil <= 31);
   const comingUp = entries.filter(e => e.daysUntil > 31);
+
+  const anniversaryEntries: AnniversaryEntry[] = relationships
+    .filter(r => r.type === 'spouse' && r.anniversaryDate)
+    .map(r => {
+      const ann = getNextAnniversary(r.anniversaryDate!);
+      if (!ann) return null;
+      const p1 = personMap.get(r.fromId);
+      const p2 = personMap.get(r.toId);
+      if (!p1 || !p2) return null;
+      return { rel: r, person1: p1, person2: p2, ...ann };
+    })
+    .filter(Boolean) as AnniversaryEntry[];
+
+  anniversaryEntries.sort((a, b) => a.daysUntil - b.daysUntil);
 
   function BirthdayRow({ entry }: { entry: BirthdayEntry }) {
     const p = entry.person;
@@ -101,6 +132,41 @@ export default function TransmissionsView() {
           </div>
           <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2 }}>
             {entry.displayDate}
+            {entry.turningAge !== null && (
+              <span style={{ color: colors.goldDim, marginLeft: 6 }}>turns {entry.turningAge}</span>
+            )}
+          </div>
+        </div>
+        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+          <div style={{ fontSize: 11, color: entry.daysUntil <= 7 ? colors.green : colors.gold }}>
+            {entry.daysUntil === 0 ? 'TODAY' : `in ${entry.daysUntil}d`}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function AnniversaryRow({ entry }: { entry: AnniversaryEntry }) {
+    return (
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12,
+        padding: '10px 20px',
+        borderBottom: `1px solid rgba(200,160,32,0.06)`,
+      }}>
+        <div style={{
+          width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
+          background: 'rgba(200,160,32,0.08)',
+          border: `1px solid rgba(200,160,32,0.4)`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 12, color: colors.gold,
+        }}>♡</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 12, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {entry.person1.name.split(' ')[0]} & {entry.person2.name.split(' ')[0]}
+          </div>
+          <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2 }}>
+            {entry.displayDate}
+            <span style={{ color: colors.goldDim, marginLeft: 6 }}>{entry.years} yr{entry.years !== 1 ? 's' : ''}</span>
           </div>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -136,19 +202,34 @@ export default function TransmissionsView() {
             // TRANSMISSIONS · UPCOMING BIRTHDAYS
           </span>
           <span style={{ marginLeft: 'auto', fontSize: 9, color: colors.textFaint }}>
-            {entries.length} upcoming
+            {entries.length} birthdays · {anniversaryEntries.length} anniversaries
           </span>
         </div>
 
-        {entries.length === 0 ? (
+        {entries.length === 0 && anniversaryEntries.length === 0 ? (
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 11, fontStyle: 'italic', textAlign: 'center', padding: 40 }}>
             Add birthdates to person nodes<br />to see upcoming transmissions.
           </div>
         ) : (
           <div style={{ flex: 1, overflowY: 'auto' }}>
-            <Group label="This Week" entries={thisWeek} />
-            <Group label="This Month" entries={thisMonth} />
-            <Group label="Coming Up" entries={comingUp} />
+            {entries.length > 0 && (
+              <>
+                <div style={{ padding: '10px 20px 4px', fontSize: 7, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const }}>
+                  BIRTHDAYS
+                </div>
+                <Group label="This Week" entries={thisWeek} />
+                <Group label="This Month" entries={thisMonth} />
+                <Group label="Coming Up" entries={comingUp} />
+              </>
+            )}
+            {anniversaryEntries.length > 0 && (
+              <>
+                <div style={{ padding: '10px 20px 4px', fontSize: 7, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const, marginTop: entries.length > 0 ? 8 : 0 }}>
+                  ANNIVERSARIES
+                </div>
+                {anniversaryEntries.map(e => <AnniversaryRow key={e.rel.id} entry={e} />)}
+              </>
+            )}
           </div>
         )}
       </div>

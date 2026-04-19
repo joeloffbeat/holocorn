@@ -12,6 +12,7 @@ function rowToPerson(row: Record<string, unknown>): Person {
     familyTreeIds: (row.family_tree_ids as string[]) ?? [],
     story: (row.story as string) ?? '',
     alwaysInSync: (row.always_in_sync as boolean) ?? false,
+    avatarUrl: (row.avatar_url as string | null) ?? undefined,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
@@ -56,6 +57,7 @@ export async function createPerson(input: CreatePersonInput & { id?: string }): 
     death_date: input.deathDate ?? null,
     family_tree_ids: input.familyTreeIds ?? [],
     story: input.story ?? '',
+    avatar_url: input.avatarUrl ?? null,
     created_at: now,
     updated_at: now,
   };
@@ -77,6 +79,7 @@ export async function updatePerson(id: string, input: UpdatePersonInput): Promis
   if (input.familyTreeIds !== undefined) updates.family_tree_ids = input.familyTreeIds;
   if (input.story !== undefined) updates.story = input.story;
   if (input.alwaysInSync !== undefined) updates.always_in_sync = input.alwaysInSync;
+  if ('avatarUrl' in input) updates.avatar_url = input.avatarUrl ?? null;
 
   const { data, error } = await supabase
     .from('persons')
