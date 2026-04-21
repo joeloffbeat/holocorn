@@ -513,11 +513,11 @@ export default function FamilyTreeView() {
           borderBottom: `1px solid ${colors.sidebarBorder}`,
           display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0,
         }}>
-          <span style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5 }}>
+          <span style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5 }}>
             // FAMILY TREE VIEW
           </span>
           {treeMode === 'base' && basePerson && (
-            <span style={{ fontSize: 10, color: colors.textDim }}>
+            <span style={{ fontSize: 12, color: colors.textDim }}>
               Base: <span style={{ color: colors.gold }}>{basePerson.name}</span>
             </span>
           )}
@@ -530,7 +530,7 @@ export default function FamilyTreeView() {
                   background: treeMode === mode ? 'rgba(60,179,113,0.1)' : 'transparent',
                   border: `1px solid ${treeMode === mode ? colors.greenBorder : 'rgba(240,224,196,0.12)'}`,
                   color: treeMode === mode ? colors.green : colors.textFaint,
-                  padding: '5px 12px', fontSize: 9, letterSpacing: 1.5, cursor: 'pointer',
+                  padding: '5px 12px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
                 }}
               >
                 {mode === 'base' ? 'BASE PARENT' : 'ALL TREES'}
@@ -543,7 +543,7 @@ export default function FamilyTreeView() {
                   background: 'rgba(200,160,32,0.06)',
                   border: `1px solid rgba(200,160,32,0.25)`,
                   color: colors.goldDim,
-                  padding: '5px 14px', fontSize: 9, letterSpacing: 1.5, cursor: 'pointer',
+                  padding: '5px 14px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
                 }}
               >
                 CHANGE BASE PARENT
@@ -560,7 +560,7 @@ export default function FamilyTreeView() {
               borderRight: `1px solid ${colors.sidebarBorder}`,
               display: 'flex', flexDirection: 'column', flexShrink: 0,
             }}>
-              <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 2, padding: '12px 14px 8px', borderBottom: `1px solid rgba(200,160,32,0.08)` }}>
+              <div style={{ fontSize: 10, color: colors.textFaint, letterSpacing: 2, padding: '12px 14px 8px', borderBottom: `1px solid rgba(200,160,32,0.08)` }}>
                 ISOLATED TREES
               </div>
               <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -575,10 +575,10 @@ export default function FamilyTreeView() {
                       borderBottom: `1px solid rgba(200,160,32,0.05)`,
                     }}
                   >
-                    <div style={{ fontSize: 11, color: focusedComponentIdx === idx ? colors.green : colors.text }}>
+                    <div style={{ fontSize: 13, color: focusedComponentIdx === idx ? colors.green : colors.text }}>
                       {comp.root.name.split(' ')[0]}
                     </div>
-                    <div style={{ fontSize: 8, color: colors.textFaint, marginTop: 2 }}>
+                    <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>
                       {comp.nodeCount} node{comp.nodeCount !== 1 ? 's' : ''}
                     </div>
                   </div>
@@ -589,7 +589,7 @@ export default function FamilyTreeView() {
 
           {/* SVG Canvas */}
           {persons.length === 0 ? (
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 11, fontStyle: 'italic' }}>
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 13, fontStyle: 'italic' }}>
               No nodes in the archive. Add persons in Family Forest first.
             </div>
           ) : (
@@ -611,7 +611,7 @@ export default function FamilyTreeView() {
               width: 340, maxHeight: 480,
               display: 'flex', flexDirection: 'column',
             }}>
-              <div style={{ padding: '16px 18px', fontSize: 10, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid ${colors.goldBorder}` }}>
+              <div style={{ padding: '16px 18px', fontSize: 12, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid ${colors.goldBorder}` }}>
                 // SELECT BASE PARENT
               </div>
               <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -620,14 +620,14 @@ export default function FamilyTreeView() {
                     key={p.id}
                     onClick={() => { setBasePerson(p); setShowBasePicker(false); }}
                     style={{
-                      padding: '10px 18px', cursor: 'pointer', fontSize: 12,
+                      padding: '10px 18px', cursor: 'pointer', fontSize: 14,
                       color: basePerson?.id === p.id ? colors.green : colors.text,
                       borderBottom: `1px solid rgba(200,160,32,0.06)`,
                       background: basePerson?.id === p.id ? 'rgba(60,179,113,0.06)' : 'transparent',
                     }}
                   >
                     {p.name}
-                    <span style={{ fontSize: 9, color: colors.textFaint, marginLeft: 8 }}>{p.type}</span>
+                    <span style={{ fontSize: 11, color: colors.textFaint, marginLeft: 8 }}>{p.type}</span>
                   </div>
                 ))}
               </div>

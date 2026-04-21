@@ -74,7 +74,7 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
     border: `1px solid rgba(200,160,32,0.2)`,
     color: colors.text,
     padding: '7px 10px',
-    fontSize: 12,
+    fontSize: 14,
     width: '100%',
     outline: 'none',
     fontFamily: 'inherit',
@@ -82,7 +82,7 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
   };
 
   const labelStyle: React.CSSProperties = {
-    fontSize: 8,
+    fontSize: 11,
     color: colors.textFaint,
     letterSpacing: 2,
     textTransform: 'uppercase',
@@ -112,7 +112,7 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
           display: 'flex', flexDirection: 'column',
         }}
       >
-        <div style={{ padding: '20px 24px 14px', fontSize: 11, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid rgba(200,160,32,0.1)`, flexShrink: 0 }}>
+        <div style={{ padding: '20px 24px 14px', fontSize: 13, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid rgba(200,160,32,0.1)`, flexShrink: 0 }}>
           // {person ? 'EDIT' : 'ADD'} PERSON NODE
         </div>
 
@@ -158,29 +158,29 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
           {/* Astrology preview + rising sign */}
           {(birthDate || risingSign) && (
             <div style={{ padding: '10px 12px', background: 'rgba(200,160,32,0.04)', border: `1px solid rgba(200,160,32,0.12)` }}>
-              <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 8 }}>
+              <div style={{ fontSize: 10, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 8 }}>
                 ASTROLOGY
               </div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                 {/* Sun sign badge */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ fontSize: 9, color: colors.textFaint }}>☉</span>
-                  <span style={{ fontSize: 10, color: previewSun ? colors.gold : 'rgba(200,160,32,0.3)' }}>
+                  <span style={{ fontSize: 11, color: colors.textFaint }}>☉</span>
+                  <span style={{ fontSize: 12, color: previewSun ? colors.gold : 'rgba(200,160,32,0.3)' }}>
                     {previewSun ? `${SIGN_GLYPH[previewSun]} ${SIGN_LABEL[previewSun]}` : '— add full date'}
                   </span>
                 </div>
                 {/* Moon sign badge */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ fontSize: 9, color: colors.textFaint }}>☽</span>
-                  <span style={{ fontSize: 10, color: previewMoon ? colors.gold : 'rgba(200,160,32,0.3)' }}>
+                  <span style={{ fontSize: 11, color: colors.textFaint }}>☽</span>
+                  <span style={{ fontSize: 12, color: previewMoon ? colors.gold : 'rgba(200,160,32,0.3)' }}>
                     {previewMoon ? `${SIGN_GLYPH[previewMoon]} ${SIGN_LABEL[previewMoon]}` : birthDate ? '— add birth time' : '—'}
                   </span>
                 </div>
                 {/* Rising sign — manual */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 100 }}>
-                  <span style={{ fontSize: 9, color: colors.textFaint, flexShrink: 0 }}>↑</span>
+                  <span style={{ fontSize: 11, color: colors.textFaint, flexShrink: 0 }}>↑</span>
                   <input
-                    style={{ ...inputStyle, fontSize: 10, padding: '4px 8px' }}
+                    style={{ ...inputStyle, fontSize: 12, padding: '4px 8px' }}
                     value={risingSign}
                     onChange={e => setRisingSign(e.target.value)}
                     placeholder="Rising sign (manual)"
@@ -188,7 +188,7 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
                 </div>
               </div>
               {!hasAstro && (
-                <div style={{ fontSize: 8, color: 'rgba(200,160,32,0.3)', marginTop: 6 }}>
+                <div style={{ fontSize: 11, color: 'rgba(200,160,32,0.3)', marginTop: 6 }}>
                   Sun &amp; moon signs auto-calculate from birth date + time
                 </div>
               )}
@@ -215,12 +215,12 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
               <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }}
                 onChange={e => { const f = e.target.files?.[0]; if (f) handleAvatarFile(f); }} />
               <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading}
-                style={{ flex: 1, padding: '7px', background: 'transparent', border: `1px dashed rgba(200,160,32,0.3)`, color: uploading ? colors.textFaint : colors.goldDim, fontSize: 9, letterSpacing: 1.5, cursor: uploading ? 'default' : 'pointer' }}>
+                style={{ flex: 1, padding: '7px', background: 'transparent', border: `1px dashed rgba(200,160,32,0.3)`, color: uploading ? colors.textFaint : colors.goldDim, fontSize: 11, letterSpacing: 1.5, cursor: uploading ? 'default' : 'pointer' }}>
                 {uploading ? 'UPLOADING...' : avatarUrl ? 'CHANGE IMAGE' : 'UPLOAD IMAGE'}
               </button>
               {avatarUrl && (
                 <button type="button" onClick={() => setAvatarUrl('')}
-                  style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.5)', fontSize: 11, cursor: 'pointer', padding: '0 4px' }}
+                  style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.5)', fontSize: 13, cursor: 'pointer', padding: '0 4px' }}
                   title="Remove">×</button>
               )}
             </div>
@@ -228,11 +228,11 @@ export default function PersonFormModal({ person, onSave, onClose }: Props) {
         </div>
 
         <div style={{ padding: '12px 24px', borderTop: `1px solid rgba(200,160,32,0.1)`, display: 'flex', gap: 10, justifyContent: 'flex-end', flexShrink: 0 }}>
-          <button onClick={onClose} style={{ background: 'transparent', border: `1px solid rgba(240,224,196,0.15)`, color: colors.textDim, padding: '7px 16px', fontSize: 10, letterSpacing: 1.5, cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'transparent', border: `1px solid rgba(240,224,196,0.15)`, color: colors.textDim, padding: '7px 16px', fontSize: 12, letterSpacing: 1.5, cursor: 'pointer' }}>
             CANCEL
           </button>
           <button onClick={handleSave} disabled={!name.trim()}
-            style={{ background: name.trim() ? 'rgba(60,179,113,0.1)' : 'transparent', border: `1px solid ${name.trim() ? colors.greenBorder : 'rgba(60,179,113,0.2)'}`, color: name.trim() ? colors.green : 'rgba(60,179,113,0.3)', padding: '7px 20px', fontSize: 10, letterSpacing: 1.5, cursor: name.trim() ? 'pointer' : 'default' }}>
+            style={{ background: name.trim() ? 'rgba(60,179,113,0.1)' : 'transparent', border: `1px solid ${name.trim() ? colors.greenBorder : 'rgba(60,179,113,0.2)'}`, color: name.trim() ? colors.green : 'rgba(60,179,113,0.3)', padding: '7px 20px', fontSize: 12, letterSpacing: 1.5, cursor: name.trim() ? 'pointer' : 'default' }}>
             SAVE NODE
           </button>
         </div>

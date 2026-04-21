@@ -45,7 +45,7 @@ export default function AppShell({ activeView, onNavigate, children }: Props) {
         <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#27C93F' }} />
         <span style={{
           margin: '0 auto',
-          fontSize: 10,
+          fontSize: 12,
           letterSpacing: 3,
           color: colors.greenDim,
           textTransform: 'uppercase',
@@ -75,11 +75,11 @@ export default function AppShell({ activeView, onNavigate, children }: Props) {
             <div style={{ fontSize: 20, fontWeight: 'bold', color: colors.gold, letterSpacing: 4, textShadow: `0 0 20px rgba(200,160,32,0.3)` }}>
               HOLOCRON
             </div>
-            <div style={{ fontSize: 8, color: colors.goldDim, letterSpacing: 2, marginTop: 4 }}>
+            <div style={{ fontSize: 11, color: colors.goldDim, letterSpacing: 2, marginTop: 4 }}>
               PERSONAL RELATIONSHIP INTELLIGENCE
             </div>
             <div style={{
-              fontSize: 8,
+              fontSize: 11,
               color: colors.textFaint,
               marginTop: 10,
               fontStyle: 'italic',
@@ -96,7 +96,7 @@ export default function AppShell({ activeView, onNavigate, children }: Props) {
             {NAV.map(({ section, items }) => (
               <div key={section} style={{ marginBottom: 18 }}>
                 <div style={{
-                  fontSize: 7,
+                  fontSize: 10,
                   color: colors.textFaint,
                   letterSpacing: 2.5,
                   textTransform: 'uppercase',
@@ -117,7 +117,7 @@ export default function AppShell({ activeView, onNavigate, children }: Props) {
                         alignItems: 'center',
                         gap: 10,
                         padding: '8px 18px',
-                        fontSize: 11,
+                        fontSize: 13,
                         letterSpacing: 0.5,
                         color: isActive ? colors.green : colors.textDim,
                         background: isActive ? colors.greenFaint : 'transparent',
@@ -147,16 +147,16 @@ export default function AppShell({ activeView, onNavigate, children }: Props) {
                 display: 'flex', alignItems: 'center', gap: 9,
                 padding: '6px 0', marginBottom: 10, cursor: 'pointer',
                 color: activeView === 'settings' ? colors.green : colors.textFaint,
-                fontSize: 10, letterSpacing: 1.5,
+                fontSize: 12, letterSpacing: 1.5,
               }}
             >
-              <span style={{ fontSize: 12 }}>⚙</span>
+              <span style={{ fontSize: 14 }}>⚙</span>
               <span>SETTINGS</span>
             </div>
-            <div style={{ fontSize: 8, color: colors.textFaint, letterSpacing: 1.5, marginBottom: 4 }}>
+            <div style={{ fontSize: 11, color: colors.textFaint, letterSpacing: 1.5, marginBottom: 4 }}>
               // FORCE STATUS
             </div>
-            <div style={{ fontSize: 9, color: colors.greenDim }}>● ACTIVE</div>
+            <div style={{ fontSize: 11, color: colors.greenDim }}>● ACTIVE</div>
           </div>
         </div>
 

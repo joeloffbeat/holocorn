@@ -122,15 +122,15 @@ export default function TransmissionsView() {
           background: `rgba(${p.type === 'living' ? '60,179,113' : p.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
           border: `1px solid ${TYPE_COLOR[p.type]}`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 10, fontWeight: 'bold', color: TYPE_COLOR[p.type],
+          fontSize: 12, fontWeight: 'bold', color: TYPE_COLOR[p.type],
         }}>
           {initials(p.name)}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ fontSize: 14, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {p.name}
           </div>
-          <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2 }}>
+          <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>
             {entry.displayDate}
             {entry.turningAge !== null && (
               <span style={{ color: colors.goldDim, marginLeft: 6 }}>turns {entry.turningAge}</span>
@@ -138,7 +138,7 @@ export default function TransmissionsView() {
           </div>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div style={{ fontSize: 11, color: entry.daysUntil <= 7 ? colors.green : colors.gold }}>
+          <div style={{ fontSize: 13, color: entry.daysUntil <= 7 ? colors.green : colors.gold }}>
             {entry.daysUntil === 0 ? 'TODAY' : `in ${entry.daysUntil}d`}
           </div>
         </div>
@@ -158,19 +158,19 @@ export default function TransmissionsView() {
           background: 'rgba(200,160,32,0.08)',
           border: `1px solid rgba(200,160,32,0.4)`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 12, color: colors.gold,
+          fontSize: 14, color: colors.gold,
         }}>♡</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ fontSize: 14, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {entry.person1.name.split(' ')[0]} & {entry.person2.name.split(' ')[0]}
           </div>
-          <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2 }}>
+          <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>
             {entry.displayDate}
             <span style={{ color: colors.goldDim, marginLeft: 6 }}>{entry.years} yr{entry.years !== 1 ? 's' : ''}</span>
           </div>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div style={{ fontSize: 11, color: entry.daysUntil <= 7 ? colors.green : colors.gold }}>
+          <div style={{ fontSize: 13, color: entry.daysUntil <= 7 ? colors.green : colors.gold }}>
             {entry.daysUntil === 0 ? 'TODAY' : `in ${entry.daysUntil}d`}
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function TransmissionsView() {
     if (entries.length === 0) return null;
     return (
       <div style={{ marginBottom: 8 }}>
-        <div style={{ padding: '8px 20px 4px', fontSize: 7, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const }}>
+        <div style={{ padding: '8px 20px 4px', fontSize: 10, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const }}>
           {label}
         </div>
         {entries.map(e => <BirthdayRow key={e.person.id} entry={e} />)}
@@ -198,23 +198,23 @@ export default function TransmissionsView() {
           borderBottom: `1px solid ${colors.sidebarBorder}`,
           display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0,
         }}>
-          <span style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5 }}>
+          <span style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5 }}>
             // TRANSMISSIONS · UPCOMING BIRTHDAYS
           </span>
-          <span style={{ marginLeft: 'auto', fontSize: 9, color: colors.textFaint }}>
+          <span style={{ marginLeft: 'auto', fontSize: 11, color: colors.textFaint }}>
             {entries.length} birthdays · {anniversaryEntries.length} anniversaries
           </span>
         </div>
 
         {entries.length === 0 && anniversaryEntries.length === 0 ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 11, fontStyle: 'italic', textAlign: 'center', padding: 40 }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 13, fontStyle: 'italic', textAlign: 'center', padding: 40 }}>
             Add birthdates to person nodes<br />to see upcoming transmissions.
           </div>
         ) : (
           <div style={{ flex: 1, overflowY: 'auto' }}>
             {entries.length > 0 && (
               <>
-                <div style={{ padding: '10px 20px 4px', fontSize: 7, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const }}>
+                <div style={{ padding: '10px 20px 4px', fontSize: 10, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const }}>
                   BIRTHDAYS
                 </div>
                 <Group label="This Week" entries={thisWeek} />
@@ -224,7 +224,7 @@ export default function TransmissionsView() {
             )}
             {anniversaryEntries.length > 0 && (
               <>
-                <div style={{ padding: '10px 20px 4px', fontSize: 7, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const, marginTop: entries.length > 0 ? 8 : 0 }}>
+                <div style={{ padding: '10px 20px 4px', fontSize: 10, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase' as const, marginTop: entries.length > 0 ? 8 : 0 }}>
                   ANNIVERSARIES
                 </div>
                 {anniversaryEntries.map(e => <AnniversaryRow key={e.rel.id} entry={e} />)}

@@ -106,11 +106,11 @@ export default function PersonListView() {
           borderBottom: `1px solid ${colors.sidebarBorder}`,
           display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0,
         }}>
-          <span style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5 }}>
+          <span style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5 }}>
             // FAMILY FOREST · PERSON NODES
           </span>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
-            <span style={{ fontSize: 9, color: colors.textFaint }}>{filtered.length} nodes</span>
+            <span style={{ fontSize: 11, color: colors.textFaint }}>{filtered.length} nodes</span>
             <button
               onClick={() => { setEditTarget(null); setShowForm(true); }}
               style={{
@@ -118,7 +118,7 @@ export default function PersonListView() {
                 border: `1px solid rgba(200,160,32,0.3)`,
                 color: colors.gold,
                 padding: '5px 14px',
-                fontSize: 9, letterSpacing: 1.5,
+                fontSize: 11, letterSpacing: 1.5,
                 cursor: 'pointer',
               }}
             >
@@ -139,7 +139,7 @@ export default function PersonListView() {
               border: `1px solid rgba(200,160,32,0.15)`,
               color: colors.text,
               padding: '6px 10px',
-              fontSize: 11,
+              fontSize: 13,
               outline: 'none',
               fontFamily: 'inherit',
             }}
@@ -149,7 +149,7 @@ export default function PersonListView() {
               background: filter === f ? 'rgba(60,179,113,0.1)' : 'transparent',
               border: `1px solid ${filter === f ? colors.greenBorder : 'rgba(240,224,196,0.1)'}`,
               color: filter === f ? colors.green : colors.textFaint,
-              padding: '5px 10px', fontSize: 8, letterSpacing: 1, cursor: 'pointer', textTransform: 'uppercase',
+              padding: '5px 10px', fontSize: 11, letterSpacing: 1, cursor: 'pointer', textTransform: 'uppercase',
             }}>{f}</button>
           ))}
         </div>
@@ -162,7 +162,7 @@ export default function PersonListView() {
               background: zodiacMode === m && zodiacFilter ? 'rgba(200,160,32,0.12)' : 'transparent',
               border: `1px solid rgba(200,160,32,${zodiacMode === m ? '0.3' : '0.1'})`,
               color: zodiacMode === m ? colors.gold : colors.textFaint,
-              padding: '3px 7px', fontSize: 9, letterSpacing: 1, cursor: 'pointer',
+              padding: '3px 7px', fontSize: 11, letterSpacing: 1, cursor: 'pointer',
             }}>
               {m === 'sun' ? '☉' : m === 'moon' ? '☽' : '↑'}
             </button>
@@ -174,18 +174,18 @@ export default function PersonListView() {
               background: zodiacFilter === sign ? 'rgba(200,160,32,0.15)' : 'transparent',
               border: `1px solid ${zodiacFilter === sign ? 'rgba(200,160,32,0.5)' : 'rgba(200,160,32,0.1)'}`,
               color: zodiacFilter === sign ? colors.gold : colors.textFaint,
-              padding: '3px 5px', fontSize: 11, cursor: 'pointer', lineHeight: 1,
+              padding: '3px 5px', fontSize: 13, cursor: 'pointer', lineHeight: 1,
             }}>{SIGN_GLYPH[sign]}</button>
           ))}
           {zodiacFilter && (
-            <button onClick={() => setZodiacFilter(null)} style={{ background: 'none', border: 'none', color: colors.textFaint, fontSize: 10, cursor: 'pointer', marginLeft: 2 }}>×</button>
+            <button onClick={() => setZodiacFilter(null)} style={{ background: 'none', border: 'none', color: colors.textFaint, fontSize: 12, cursor: 'pointer', marginLeft: 2 }}>×</button>
           )}
         </div>
 
         {/* Person list */}
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {filtered.length === 0 && (
-            <div style={{ padding: 40, textAlign: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 11, fontStyle: 'italic' }}>
+            <div style={{ padding: 40, textAlign: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 13, fontStyle: 'italic' }}>
               {search ? 'No nodes match your search.' : 'The archive is empty.\nAdd the first node to begin.'}
             </div>
           )}
@@ -212,16 +212,16 @@ export default function PersonListView() {
                   background: `rgba(${person.type === 'living' ? '60,179,113' : person.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
                   border: `1px solid ${TYPE_COLOR[person.type]}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 11, fontWeight: 'bold', color: TYPE_COLOR[person.type],
+                  fontSize: 13, fontWeight: 'bold', color: TYPE_COLOR[person.type],
                 }}>
                   {initials(person.name)}
                 </div>
               )}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: 14, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {person.name}
                 </div>
-                <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2, display: 'flex', gap: 8, alignItems: 'center' }}>
+                <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2, display: 'flex', gap: 8, alignItems: 'center' }}>
                   <span style={{ color: TYPE_COLOR[person.type] }}>{person.type}</span>
                   {person.birthDate && <span>b. {formatDateShort(person.birthDate)}</span>}
                   {person.sunSign && <span style={{ color: colors.goldDim }}>{SIGN_GLYPH[person.sunSign as ZodiacSign]}</span>}

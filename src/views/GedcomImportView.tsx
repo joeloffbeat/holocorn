@@ -79,7 +79,7 @@ export default function GedcomImportView() {
 
   return (
     <div style={{ padding: '32px 40px', flex: 1, overflowY: 'auto' }}>
-      <div style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5, marginBottom: 24 }}>
+      <div style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5, marginBottom: 24 }}>
         // GEDCOM IMPORT · EXPORT
       </div>
 
@@ -91,8 +91,8 @@ export default function GedcomImportView() {
           padding: '24px',
           marginBottom: 20,
         }}>
-          <div style={{ fontSize: 10, color: colors.gold, letterSpacing: 2, marginBottom: 12 }}>IMPORT</div>
-          <p style={{ fontSize: 11, color: colors.textDim, lineHeight: 1.7, marginBottom: 16 }}>
+          <div style={{ fontSize: 12, color: colors.gold, letterSpacing: 2, marginBottom: 12 }}>IMPORT</div>
+          <p style={{ fontSize: 13, color: colors.textDim, lineHeight: 1.7, marginBottom: 16 }}>
             Import a GEDCOM (.ged) file from Ancestry, MyHeritage, FamilySearch,
             or any GEDCOM-compatible application.
           </p>
@@ -101,7 +101,7 @@ export default function GedcomImportView() {
             background: 'rgba(60,179,113,0.08)',
             border: `1px solid rgba(60,179,113,0.3)`,
             color: colors.green,
-            padding: '8px 20px', fontSize: 10, letterSpacing: 1.5,
+            padding: '8px 20px', fontSize: 12, letterSpacing: 1.5,
             cursor: 'pointer',
           }}>
             SELECT .GED FILE
@@ -109,8 +109,8 @@ export default function GedcomImportView() {
 
           {preview && (
             <div style={{ marginTop: 16, padding: '14px', background: 'rgba(200,160,32,0.04)', border: `1px solid rgba(200,160,32,0.15)` }}>
-              <div style={{ fontSize: 9, color: colors.gold, letterSpacing: 1.5, marginBottom: 8 }}>PREVIEW</div>
-              <div style={{ fontSize: 11, color: colors.textDim, lineHeight: 1.8 }}>
+              <div style={{ fontSize: 11, color: colors.gold, letterSpacing: 1.5, marginBottom: 8 }}>PREVIEW</div>
+              <div style={{ fontSize: 13, color: colors.textDim, lineHeight: 1.8 }}>
                 <div>Individuals: <span style={{ color: colors.text }}>{preview.personCount}</span></div>
                 <div>Families: <span style={{ color: colors.text }}>{preview.familyCount}</span></div>
                 <div>Relationships: <span style={{ color: colors.text }}>{preview.relationships.length}</span></div>
@@ -120,7 +120,7 @@ export default function GedcomImportView() {
                 background: importing ? 'transparent' : 'rgba(60,179,113,0.1)',
                 border: `1px solid ${importing ? 'rgba(60,179,113,0.2)' : colors.greenBorder}`,
                 color: importing ? colors.greenDim : colors.green,
-                padding: '7px 20px', fontSize: 10, letterSpacing: 1.5,
+                padding: '7px 20px', fontSize: 12, letterSpacing: 1.5,
                 cursor: importing ? 'default' : 'pointer',
               }}>
                 {importing ? 'IMPORTING...' : 'IMPORT TO ARCHIVE'}
@@ -136,15 +136,15 @@ export default function GedcomImportView() {
           padding: '24px',
           marginBottom: 20,
         }}>
-          <div style={{ fontSize: 10, color: colors.gold, letterSpacing: 2, marginBottom: 12 }}>EXPORT</div>
-          <p style={{ fontSize: 11, color: colors.textDim, lineHeight: 1.7, marginBottom: 16 }}>
+          <div style={{ fontSize: 12, color: colors.gold, letterSpacing: 2, marginBottom: 12 }}>EXPORT</div>
+          <p style={{ fontSize: 13, color: colors.textDim, lineHeight: 1.7, marginBottom: 16 }}>
             Export your entire archive as a GEDCOM file compatible with any genealogy application.
           </p>
           <button onClick={handleExport} style={{
             background: 'rgba(200,160,32,0.06)',
             border: `1px solid rgba(200,160,32,0.3)`,
             color: colors.gold,
-            padding: '8px 20px', fontSize: 10, letterSpacing: 1.5,
+            padding: '8px 20px', fontSize: 12, letterSpacing: 1.5,
             cursor: 'pointer',
           }}>
             EXPORT TO .GED
@@ -152,12 +152,12 @@ export default function GedcomImportView() {
         </div>
 
         {done && (
-          <div style={{ padding: '12px 16px', background: 'rgba(60,179,113,0.06)', border: `1px solid rgba(60,179,113,0.25)`, color: colors.green, fontSize: 11 }}>
+          <div style={{ padding: '12px 16px', background: 'rgba(60,179,113,0.06)', border: `1px solid rgba(60,179,113,0.25)`, color: colors.green, fontSize: 13 }}>
             ✓ {done}
           </div>
         )}
         {error && (
-          <div style={{ padding: '12px 16px', background: 'rgba(200,60,60,0.06)', border: `1px solid rgba(200,60,60,0.25)`, color: 'rgba(220,80,80,0.9)', fontSize: 11 }}>
+          <div style={{ padding: '12px 16px', background: 'rgba(200,60,60,0.06)', border: `1px solid rgba(200,60,60,0.25)`, color: 'rgba(220,80,80,0.9)', fontSize: 13 }}>
             ✗ {error}
           </div>
         )}

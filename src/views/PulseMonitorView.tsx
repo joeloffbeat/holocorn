@@ -109,8 +109,8 @@ export default function PulseMonitorView() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Header */}
         <div style={{ padding: '14px 20px', borderBottom: `1px solid ${colors.sidebarBorder}`, flexShrink: 0 }}>
-          <div style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5, marginBottom: 8 }}>// PULSE MONITOR · RELATIONSHIP HEALTH</div>
-          <div style={{ display: 'flex', gap: 16, fontSize: 9, color: colors.textFaint }}>
+          <div style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5, marginBottom: 8 }}>// PULSE MONITOR · RELATIONSHIP HEALTH</div>
+          <div style={{ display: 'flex', gap: 16, fontSize: 11, color: colors.textFaint }}>
             <span style={{ color: colors.green }}>● {active} active</span>
             <span style={{ color: colors.gold }}>● {fading} fading</span>
             <span style={{ color: '#E05252' }}>● {dormant} dormant</span>
@@ -127,7 +127,7 @@ export default function PulseMonitorView() {
             style={{
               width: '100%', background: '#120D06',
               border: `1px solid rgba(200,160,32,0.15)`,
-              color: colors.text, padding: '6px 10px', fontSize: 11,
+              color: colors.text, padding: '6px 10px', fontSize: 13,
               outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
             }}
           />
@@ -160,18 +160,18 @@ export default function PulseMonitorView() {
                 background: `rgba(${p.type === 'living' ? '60,179,113' : p.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
                 border: `1px solid ${TYPE_COLOR[p.type]}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 10, fontWeight: 'bold', color: TYPE_COLOR[p.type],
+                fontSize: 12, fontWeight: 'bold', color: TYPE_COLOR[p.type],
               }}>
                 {initials(p.name)}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <span style={{ fontSize: 12, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
+                  <span style={{ fontSize: 14, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
                   {p.alwaysInSync && (
-                    <span style={{ fontSize: 8, color: colors.green, letterSpacing: 1, flexShrink: 0, padding: '1px 5px', border: `1px solid rgba(60,179,113,0.3)`, background: 'rgba(60,179,113,0.08)' }}>⟳ SYNC</span>
+                    <span style={{ fontSize: 11, color: colors.green, letterSpacing: 1, flexShrink: 0, padding: '1px 5px', border: `1px solid rgba(60,179,113,0.3)`, background: 'rgba(60,179,113,0.08)' }}>⟳ SYNC</span>
                   )}
                 </div>
-                <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2 }}>
+                <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>
                   Last contact: <span style={{ color: pulseColor(days) }}>{p.alwaysInSync ? 'Today · always in sync' : pulseLabel(days)}</span>
                 </div>
               </div>
@@ -179,7 +179,7 @@ export default function PulseMonitorView() {
                 onClick={e => { e.stopPropagation(); setLogTarget(p); }}
                 style={{
                   background: 'rgba(60,179,113,0.06)', border: `1px solid rgba(60,179,113,0.25)`,
-                  color: colors.greenDim, padding: '4px 10px', fontSize: 8, letterSpacing: 1,
+                  color: colors.greenDim, padding: '4px 10px', fontSize: 11, letterSpacing: 1,
                   cursor: 'pointer', flexShrink: 0,
                 }}
               >

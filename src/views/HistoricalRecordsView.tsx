@@ -24,8 +24,8 @@ export default function HistoricalRecordsView() {
   return (
     <div style={{ display: 'flex', flex: 1, flexDirection: 'column', overflow: 'hidden' }}>
       <div style={{ padding: '14px 20px', borderBottom: `1px solid ${colors.sidebarBorder}`, display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-        <span style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5 }}>// HISTORICAL RECORDS · ARCHIVE</span>
-        <span style={{ marginLeft: 'auto', fontSize: 9, color: colors.textFaint }}>{filtered.length} records</span>
+        <span style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5 }}>// HISTORICAL RECORDS · ARCHIVE</span>
+        <span style={{ marginLeft: 'auto', fontSize: 11, color: colors.textFaint }}>{filtered.length} records</span>
       </div>
 
       <div style={{ padding: '10px 20px', borderBottom: `1px solid ${colors.sidebarBorder}`, flexShrink: 0 }}>
@@ -36,7 +36,7 @@ export default function HistoricalRecordsView() {
           style={{
             width: '100%', background: '#120D06',
             border: `1px solid rgba(200,160,32,0.15)`,
-            color: colors.text, padding: '6px 10px', fontSize: 11,
+            color: colors.text, padding: '6px 10px', fontSize: 13,
             outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
           }}
         />
@@ -44,7 +44,7 @@ export default function HistoricalRecordsView() {
 
       <div style={{ flex: 1, overflowY: 'auto' }}>
         {filtered.length === 0 && (
-          <div style={{ padding: 40, textAlign: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 11, fontStyle: 'italic' }}>
+          <div style={{ padding: 40, textAlign: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 13, fontStyle: 'italic' }}>
             {search ? 'No records match your search.' : 'No historical nodes in the archive.'}
           </div>
         )}
@@ -62,24 +62,24 @@ export default function HistoricalRecordsView() {
                 width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
                 background: 'rgba(200,160,32,0.1)', border: `1px solid ${colors.nodeHistorical}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 11, fontWeight: 'bold', color: colors.nodeHistorical,
+                fontSize: 13, fontWeight: 'bold', color: colors.nodeHistorical,
               }}>
                 {initials(person.name)}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, color: colors.text }}>{person.name}</div>
-                <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2 }}>
+                <div style={{ fontSize: 14, color: colors.text }}>{person.name}</div>
+                <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>
                   {person.birthDate && `b. ${formatDateShort(person.birthDate)}`}
                   {person.birthDate && person.deathDate && ' · '}
                   {person.deathDate && `d. ${formatDateShort(person.deathDate)}`}
                 </div>
               </div>
-              <span style={{ fontSize: 9, color: colors.goldDim }}>{expandedId === person.id ? '▲' : '▼'}</span>
+              <span style={{ fontSize: 11, color: colors.goldDim }}>{expandedId === person.id ? '▲' : '▼'}</span>
             </div>
             {expandedId === person.id && person.story && (
               <div style={{
                 padding: '0 20px 16px 66px',
-                fontSize: 11, color: colors.textDim, lineHeight: 1.8,
+                fontSize: 13, color: colors.textDim, lineHeight: 1.8,
                 fontStyle: 'italic',
                 borderLeft: `2px solid rgba(200,160,32,0.15)`,
                 marginLeft: 20, marginRight: 20,
@@ -88,7 +88,7 @@ export default function HistoricalRecordsView() {
               </div>
             )}
             {expandedId === person.id && !person.story && (
-              <div style={{ padding: '0 20px 14px 66px', fontSize: 10, color: 'rgba(240,224,196,0.15)', fontStyle: 'italic' }}>
+              <div style={{ padding: '0 20px 14px 66px', fontSize: 12, color: 'rgba(240,224,196,0.15)', fontStyle: 'italic' }}>
                 No story recorded.
               </div>
             )}

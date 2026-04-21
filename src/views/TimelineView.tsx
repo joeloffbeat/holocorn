@@ -103,14 +103,14 @@ export default function TimelineView() {
     <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ padding: '14px 20px', borderBottom: `1px solid ${colors.sidebarBorder}`, display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-          <span style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5 }}>// TIMELINE</span>
+          <span style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5 }}>// TIMELINE</span>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
             {(['birth', 'death', 'interaction'] as EventKind[]).map(k => (
               <button key={k} onClick={() => setFilter(f => ({ ...f, [k]: !f[k] }))} style={{
                 background: filter[k] ? `rgba(${k === 'birth' ? '60,179,113' : k === 'death' ? '200,160,32' : '240,224,196'},0.08)` : 'transparent',
                 border: `1px solid ${filter[k] ? KIND_COLOR[k] : 'rgba(240,224,196,0.1)'}`,
                 color: filter[k] ? KIND_COLOR[k] : colors.textFaint,
-                padding: '4px 8px', fontSize: 8, letterSpacing: 1, cursor: 'pointer', textTransform: 'uppercase',
+                padding: '4px 8px', fontSize: 11, letterSpacing: 1, cursor: 'pointer', textTransform: 'uppercase',
               }}>
                 {k}s
               </button>
@@ -119,7 +119,7 @@ export default function TimelineView() {
         </div>
 
         {events.length === 0 ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 11, fontStyle: 'italic' }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 13, fontStyle: 'italic' }}>
             No events to display. Add birthdates or log interactions.
           </div>
         ) : (
@@ -140,11 +140,11 @@ export default function TimelineView() {
                     <div style={{ width: 1, flex: 1, background: 'rgba(200,160,32,0.1)', marginTop: 4, minHeight: 20 }} />
                   </div>
                   <div style={{ flex: 1, paddingBottom: 4 }}>
-                    <div style={{ fontSize: 9, color: KIND_COLOR[ev.kind], letterSpacing: 1, textTransform: 'uppercase', marginBottom: 2 }}>
+                    <div style={{ fontSize: 11, color: KIND_COLOR[ev.kind], letterSpacing: 1, textTransform: 'uppercase', marginBottom: 2 }}>
                       {KIND_LABEL[ev.kind]}
                     </div>
-                    <div style={{ fontSize: 12, color: colors.text }}>{ev.label}</div>
-                    <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2 }}>{formatDateShort(ev.date)}</div>
+                    <div style={{ fontSize: 14, color: colors.text }}>{ev.label}</div>
+                    <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>{formatDateShort(ev.date)}</div>
                   </div>
                 </div>
               );

@@ -49,7 +49,7 @@ export default function InteractionFormModal({ personId, personName, interaction
     border: `1px solid rgba(200,160,32,0.2)`,
     color: colors.text,
     padding: '7px 10px',
-    fontSize: 12,
+    fontSize: 14,
     width: '100%',
     outline: 'none',
     fontFamily: 'inherit',
@@ -57,7 +57,7 @@ export default function InteractionFormModal({ personId, personName, interaction
   };
 
   const labelStyle: React.CSSProperties = {
-    fontSize: 8,
+    fontSize: 11,
     color: colors.textFaint,
     letterSpacing: 2,
     textTransform: 'uppercase' as const,
@@ -80,7 +80,7 @@ export default function InteractionFormModal({ personId, personName, interaction
         width: 400, maxHeight: '80vh',
         display: 'flex', flexDirection: 'column',
       }}>
-        <div style={{ padding: '18px 20px 14px', fontSize: 10, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid rgba(200,160,32,0.12)` }}>
+        <div style={{ padding: '18px 20px 14px', fontSize: 12, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid rgba(200,160,32,0.12)` }}>
           // {isEdit ? 'EDIT' : 'LOG'} INTERACTION · {personName.toUpperCase()}
         </div>
 
@@ -99,7 +99,7 @@ export default function InteractionFormModal({ personId, personName, interaction
                     background: type === t ? 'rgba(60,179,113,0.12)' : 'transparent',
                     border: `1px solid ${type === t ? colors.greenBorder : 'rgba(240,224,196,0.12)'}`,
                     color: type === t ? colors.green : colors.textFaint,
-                    fontSize: 9, letterSpacing: 1, cursor: 'pointer',
+                    fontSize: 11, letterSpacing: 1, cursor: 'pointer',
                     textTransform: 'uppercase',
                   }}
                 >
@@ -137,11 +137,11 @@ export default function InteractionFormModal({ personId, personName, interaction
                       background: 'rgba(60,179,113,0.1)',
                       border: `1px solid ${colors.greenBorder}`,
                       color: colors.green,
-                      fontSize: 9, cursor: 'pointer', letterSpacing: 0.5,
+                      fontSize: 11, cursor: 'pointer', letterSpacing: 0.5,
                     }}
                   >
                     {initials(p.name)} {p.name.split(' ')[0]}
-                    <span style={{ fontSize: 10, opacity: 0.7 }}>×</span>
+                    <span style={{ fontSize: 12, opacity: 0.7 }}>×</span>
                   </span>
                 ))}
               </div>
@@ -154,7 +154,7 @@ export default function InteractionFormModal({ personId, personName, interaction
                 background: 'transparent',
                 border: `1px dashed rgba(60,179,113,0.25)`,
                 color: colors.greenDim,
-                fontSize: 9, letterSpacing: 1.5, cursor: 'pointer',
+                fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
               }}
             >
               {showPicker ? '▲ COLLAPSE' : `+ ADD PERSON${selectedParticipants.length > 0 ? ` (${selectedParticipants.length})` : ''}`}
@@ -163,7 +163,7 @@ export default function InteractionFormModal({ personId, personName, interaction
             {showPicker && (
               <div style={{ border: `1px solid rgba(200,160,32,0.12)`, maxHeight: 180, overflowY: 'auto', marginTop: 5 }}>
                 {allPersons.length === 0 && (
-                  <div style={{ padding: '12px', fontSize: 10, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic', textAlign: 'center' }}>
+                  <div style={{ padding: '12px', fontSize: 12, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic', textAlign: 'center' }}>
                     No other persons in archive.
                   </div>
                 )}
@@ -181,9 +181,9 @@ export default function InteractionFormModal({ personId, personName, interaction
                         borderBottom: `1px solid rgba(200,160,32,0.05)`,
                       }}
                     >
-                      <span style={{ fontSize: 11, color: selected ? colors.green : colors.text, flex: 1 }}>{p.name}</span>
-                      <span style={{ fontSize: 9, color: colors.textFaint }}>{p.type}</span>
-                      {selected && <span style={{ fontSize: 10, color: colors.green }}>✓</span>}
+                      <span style={{ fontSize: 13, color: selected ? colors.green : colors.text, flex: 1 }}>{p.name}</span>
+                      <span style={{ fontSize: 11, color: colors.textFaint }}>{p.type}</span>
+                      {selected && <span style={{ fontSize: 12, color: colors.green }}>✓</span>}
                     </div>
                   );
                 })}
@@ -210,7 +210,7 @@ export default function InteractionFormModal({ personId, personName, interaction
               background: 'transparent',
               border: `1px solid rgba(240,224,196,0.15)`,
               color: colors.textDim,
-              padding: '7px 16px', fontSize: 10, letterSpacing: 1.5, cursor: 'pointer',
+              padding: '7px 16px', fontSize: 12, letterSpacing: 1.5, cursor: 'pointer',
             }}
           >
             CANCEL
@@ -222,7 +222,7 @@ export default function InteractionFormModal({ personId, personName, interaction
               background: date ? 'rgba(60,179,113,0.1)' : 'transparent',
               border: `1px solid ${date ? colors.greenBorder : 'rgba(60,179,113,0.2)'}`,
               color: date ? colors.green : 'rgba(60,179,113,0.3)',
-              padding: '7px 20px', fontSize: 10, letterSpacing: 1.5,
+              padding: '7px 20px', fontSize: 12, letterSpacing: 1.5,
               cursor: date ? 'pointer' : 'default',
             }}
           >

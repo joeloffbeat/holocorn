@@ -40,7 +40,7 @@ export default function SettingsView() {
         borderBottom: `1px solid ${colors.sidebarBorder}`,
         display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0,
       }}>
-        <span style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5 }}>// SETTINGS</span>
+        <span style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5 }}>// SETTINGS</span>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '28px 32px', maxWidth: 560 }}>
@@ -48,12 +48,12 @@ export default function SettingsView() {
         {/* Section: Primary Person */}
         <div style={{ marginBottom: 40 }}>
           <div style={{
-            fontSize: 9, color: colors.gold, letterSpacing: 2, marginBottom: 12,
+            fontSize: 11, color: colors.gold, letterSpacing: 2, marginBottom: 12,
             borderBottom: `1px solid rgba(200,160,32,0.15)`, paddingBottom: 8,
           }}>
             // PRIMARY PERSON (ME)
           </div>
-          <div style={{ fontSize: 11, color: colors.textDim, marginBottom: 20, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 13, color: colors.textDim, marginBottom: 20, lineHeight: 1.7 }}>
             Select which person in the archive represents you. Used as the implicit actor
             when logging interactions via the{' '}
             <span style={{ color: colors.green, fontFamily: "'Courier New', monospace" }}>/holocorn</span> skill.
@@ -73,14 +73,14 @@ export default function SettingsView() {
                 background: 'rgba(60,179,113,0.12)',
                 border: `1.5px solid ${colors.nodeLiving}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 12, color: colors.nodeLiving,
+                fontSize: 14, color: colors.nodeLiving,
                 fontFamily: "'Courier New', monospace", fontWeight: 'bold', flexShrink: 0,
               }}>
                 {initials(primary.name)}
               </div>
               <div>
                 <div style={{ fontSize: 13, color: colors.green }}>{primary.name}</div>
-                <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 3, letterSpacing: 1 }}>
+                <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 3, letterSpacing: 1 }}>
                   {primary.type.toUpperCase()} · PRIMARY PERSON
                 </div>
               </div>
@@ -89,14 +89,14 @@ export default function SettingsView() {
             <div style={{
               padding: '12px 16px', marginBottom: 20,
               border: `1px dashed rgba(200,160,32,0.2)`,
-              fontSize: 11, color: 'rgba(240,224,196,0.25)', fontStyle: 'italic',
+              fontSize: 13, color: 'rgba(240,224,196,0.25)', fontStyle: 'italic',
             }}>
               No primary person set — select one below.
             </div>
           )}
 
           {/* Person list */}
-          <div style={{ fontSize: 8, color: colors.textFaint, letterSpacing: 2, marginBottom: 8 }}>
+          <div style={{ fontSize: 11, color: colors.textFaint, letterSpacing: 2, marginBottom: 8 }}>
             SELECT FROM ARCHIVE
           </div>
           <div style={{ border: `1px solid rgba(200,160,32,0.12)`, maxHeight: 340, overflowY: 'auto' }}>
@@ -115,12 +115,12 @@ export default function SettingsView() {
                     transition: 'background 0.12s',
                   }}
                 >
-                  <span style={{ fontSize: 12, color: isSelected ? colors.green : colors.text, flex: 1 }}>
+                  <span style={{ fontSize: 14, color: isSelected ? colors.green : colors.text, flex: 1 }}>
                     {p.name}
                   </span>
-                  <span style={{ fontSize: 9, color: colors.textFaint }}>{p.type}</span>
+                  <span style={{ fontSize: 11, color: colors.textFaint }}>{p.type}</span>
                   {isSelected && (
-                    <span style={{ fontSize: 9, color: colors.green, letterSpacing: 1, marginLeft: 8 }}>
+                    <span style={{ fontSize: 11, color: colors.green, letterSpacing: 1, marginLeft: 8 }}>
                       ◆ ME
                     </span>
                   )}
@@ -128,7 +128,7 @@ export default function SettingsView() {
               );
             })}
             {persons.length === 0 && (
-              <div style={{ padding: 20, fontSize: 11, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic', textAlign: 'center' }}>
+              <div style={{ padding: 20, fontSize: 13, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic', textAlign: 'center' }}>
                 No persons in archive.
               </div>
             )}

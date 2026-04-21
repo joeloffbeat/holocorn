@@ -53,7 +53,7 @@ export default function RelationshipFormModal({ fromPerson, relationship, onSave
     border: `1px solid rgba(200,160,32,0.2)`,
     color: colors.text,
     padding: '7px 10px',
-    fontSize: 12,
+    fontSize: 14,
     width: '100%',
     outline: 'none',
     fontFamily: 'inherit',
@@ -61,7 +61,7 @@ export default function RelationshipFormModal({ fromPerson, relationship, onSave
   };
 
   const labelStyle: React.CSSProperties = {
-    fontSize: 8,
+    fontSize: 11,
     color: colors.textFaint,
     letterSpacing: 2,
     textTransform: 'uppercase',
@@ -84,7 +84,7 @@ export default function RelationshipFormModal({ fromPerson, relationship, onSave
         width: 420,
         padding: '28px 24px',
       }}>
-        <div style={{ fontSize: 11, color: colors.gold, letterSpacing: 2, marginBottom: 24 }}>
+        <div style={{ fontSize: 13, color: colors.gold, letterSpacing: 2, marginBottom: 24 }}>
           // {isEdit ? 'EDIT' : 'ADD'} RELATIONSHIP EDGE
         </div>
 
@@ -159,13 +159,13 @@ export default function RelationshipFormModal({ fromPerson, relationship, onSave
             background: 'transparent',
             border: `1px solid rgba(240,224,196,0.15)`,
             color: colors.textDim,
-            padding: '7px 16px', fontSize: 10, letterSpacing: 1.5, cursor: 'pointer',
+            padding: '7px 16px', fontSize: 12, letterSpacing: 1.5, cursor: 'pointer',
           }}>CANCEL</button>
           <button onClick={handleSave} disabled={!canSave} style={{
             background: canSave ? 'rgba(60,179,113,0.1)' : 'transparent',
             border: `1px solid ${canSave ? colors.greenBorder : 'rgba(60,179,113,0.2)'}`,
             color: canSave ? colors.green : 'rgba(60,179,113,0.3)',
-            padding: '7px 20px', fontSize: 10, letterSpacing: 1.5,
+            padding: '7px 20px', fontSize: 12, letterSpacing: 1.5,
             cursor: canSave ? 'pointer' : 'default',
           }}>{isEdit ? 'SAVE CHANGES' : 'ADD EDGE'}</button>
         </div>

@@ -184,14 +184,14 @@ export default function LivingNetworkView() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Header */}
         <div style={{ padding: '14px 20px', borderBottom: `1px solid ${colors.sidebarBorder}`, display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, color: colors.greenDim, letterSpacing: 1.5 }}>// LIVING NETWORK</span>
+          <span style={{ fontSize: 13, color: colors.greenDim, letterSpacing: 1.5 }}>// LIVING NETWORK</span>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
             {ALL_TYPES.map(t => (
               <button key={t} onClick={() => setFilter(f => ({ ...f, [t]: !f[t] }))} style={{
                 background: filter[t] ? 'rgba(60,179,113,0.08)' : 'transparent',
                 border: `1px solid ${filter[t] ? colors.greenBorder : 'rgba(240,224,196,0.1)'}`,
                 color: filter[t] ? colors.green : colors.textFaint,
-                padding: '4px 8px', fontSize: 8, letterSpacing: 1, cursor: 'pointer', textTransform: 'uppercase',
+                padding: '4px 8px', fontSize: 11, letterSpacing: 1, cursor: 'pointer', textTransform: 'uppercase',
               }}>
                 {t}
               </button>
@@ -200,7 +200,7 @@ export default function LivingNetworkView() {
         </div>
 
         {persons.length === 0 ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 11, fontStyle: 'italic' }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(240,224,196,0.2)', fontSize: 13, fontStyle: 'italic' }}>
             No nodes in the archive.
           </div>
         ) : (

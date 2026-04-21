@@ -153,7 +153,7 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
       {/* Header label */}
       <div style={{
         padding: '12px 16px 8px',
-        fontSize: 8, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase',
+        fontSize: 11, color: colors.textFaint, letterSpacing: 2, textTransform: 'uppercase',
         borderBottom: `1px solid ${colors.sidebarBorder}`,
       }}>
         ◆ PERSON NODE
@@ -182,20 +182,20 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
           )}
           <div>
             <div style={{ fontSize: 15, fontWeight: 'bold', color: colors.text, lineHeight: 1.2 }}>{person.name}</div>
-            <div style={{ fontSize: 8, marginTop: 4, display: 'flex', gap: 6, alignItems: 'center' }}>
+            <div style={{ fontSize: 11, marginTop: 4, display: 'flex', gap: 6, alignItems: 'center' }}>
               <span style={{
                 padding: '2px 6px',
                 background: `rgba(${person.type === 'living' ? '60,179,113' : person.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
                 border: `1px solid ${avatarColor}`,
                 color: avatarColor,
                 letterSpacing: 1,
-                fontSize: 8,
+                fontSize: 11,
                 textTransform: 'uppercase',
               }}>
                 {person.type}
               </span>
               {person.type === 'living' && (
-                <span style={{ padding: '2px 6px', background: 'rgba(60,179,113,0.08)', border: `1px solid rgba(60,179,113,0.3)`, color: colors.greenDim, fontSize: 7, letterSpacing: 1 }}>
+                <span style={{ padding: '2px 6px', background: 'rgba(60,179,113,0.08)', border: `1px solid rgba(60,179,113,0.3)`, color: colors.greenDim, fontSize: 10, letterSpacing: 1 }}>
                   ● OXYGENATED
                 </span>
               )}
@@ -206,8 +206,8 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
         {/* Years */}
         {(person.birthDate || person.deathDate) && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 3 }}>DATES</div>
-            <div style={{ fontSize: 12, color: colors.textDim }}>
+            <div style={{ fontSize: 10, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 3 }}>DATES</div>
+            <div style={{ fontSize: 14, color: colors.textDim }}>
               {person.birthDate && `b. ${formatDateShort(person.birthDate)}`}
               {person.birthDate && person.deathDate && ' · '}
               {person.deathDate && `d. ${formatDateShort(person.deathDate)}`}
@@ -218,29 +218,29 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
         {/* Astrology */}
         {(person.sunSign || person.moonSign || person.risingSign || person.birthPlace) && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>ASTROLOGY</div>
+            <div style={{ fontSize: 10, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>ASTROLOGY</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {person.sunSign && (
-                <span style={{ fontSize: 10, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
-                  <span style={{ fontSize: 9, opacity: 0.6 }}>☉</span>
+                <span style={{ fontSize: 12, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <span style={{ fontSize: 11, opacity: 0.6 }}>☉</span>
                   {SIGN_GLYPH[person.sunSign as ZodiacSign] ?? ''} {SIGN_LABEL[person.sunSign as ZodiacSign] ?? person.sunSign}
                 </span>
               )}
               {person.moonSign && (
-                <span style={{ fontSize: 10, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
-                  <span style={{ fontSize: 9, opacity: 0.6 }}>☽</span>
+                <span style={{ fontSize: 12, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <span style={{ fontSize: 11, opacity: 0.6 }}>☽</span>
                   {SIGN_GLYPH[person.moonSign as ZodiacSign] ?? ''} {SIGN_LABEL[person.moonSign as ZodiacSign] ?? person.moonSign}
                 </span>
               )}
               {person.risingSign && (
-                <span style={{ fontSize: 10, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
-                  <span style={{ fontSize: 9, opacity: 0.6 }}>↑</span>
+                <span style={{ fontSize: 12, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <span style={{ fontSize: 11, opacity: 0.6 }}>↑</span>
                   {SIGN_GLYPH[person.risingSign as ZodiacSign] ?? ''} {SIGN_LABEL[person.risingSign as ZodiacSign] ?? person.risingSign}
                 </span>
               )}
             </div>
             {person.birthPlace && (
-              <div style={{ fontSize: 10, color: colors.textFaint, marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: colors.textFaint, marginTop: 4 }}>
                 📍 {person.birthPlace}
               </div>
             )}
@@ -250,9 +250,9 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
         {/* Story */}
         {person.story && (
           <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>STORY</div>
+            <div style={{ fontSize: 10, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>STORY</div>
             <div style={{
-              fontSize: 11, color: colors.textDim, lineHeight: 1.7,
+              fontSize: 13, color: colors.textDim, lineHeight: 1.7,
               fontStyle: 'italic',
               borderLeft: `2px solid rgba(200,160,32,0.2)`,
               paddingLeft: 10,
@@ -264,18 +264,18 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
 
         {/* Relationships */}
         <div>
-          <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8 }}>
+          <div style={{ fontSize: 10, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8 }}>
             RELATIONSHIPS ({relationships.length})
           </div>
           {relationships.length === 0 && (
-            <div style={{ fontSize: 10, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic' }}>No connections recorded.</div>
+            <div style={{ fontSize: 12, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic' }}>No connections recorded.</div>
           )}
           {relationships.map(rel => (
             <div key={rel.id} style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               padding: '6px 0',
               borderBottom: `1px solid rgba(200,160,32,0.06)`,
-              fontSize: 11,
+              fontSize: 13,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{
@@ -286,18 +286,18 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
                 <span style={{ color: colors.text }}>{rel.person.name}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 9, color: colors.goldDim, letterSpacing: 0.5 }}>
+                <span style={{ fontSize: 11, color: colors.goldDim, letterSpacing: 0.5 }}>
                   {REL_TYPE_LABEL[rel.type]}
                 </span>
                 <button
                   onClick={() => { setEditRelationship(rel); setShowRelForm(true); }}
                   title="Edit relationship"
-                  style={{ background: 'none', border: 'none', color: 'rgba(200,160,32,0.4)', fontSize: 10, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
+                  style={{ background: 'none', border: 'none', color: 'rgba(200,160,32,0.4)', fontSize: 12, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
                 >✎</button>
                 <button
                   onClick={() => handleDeleteRel(rel.id)}
                   title="Delete relationship"
-                  style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.4)', fontSize: 11, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
+                  style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.4)', fontSize: 13, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
                 >×</button>
               </div>
             </div>
@@ -310,7 +310,7 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
               background: 'transparent',
               border: `1px dashed rgba(60,179,113,0.25)`,
               color: colors.greenDim,
-              fontSize: 9, letterSpacing: 1.5,
+              fontSize: 11, letterSpacing: 1.5,
               cursor: 'pointer',
             }}
           >
@@ -320,12 +320,12 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
 
         {/* Interactions */}
         <div style={{ marginTop: 16 }}>
-          <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ fontSize: 10, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>INTERACTIONS ({interactions.length})</span>
             {interactions.length > 5 && (
               <button
                 onClick={() => setShowAllInteractions(v => !v)}
-                style={{ background: 'none', border: 'none', color: colors.goldDim, fontSize: 7, cursor: 'pointer', letterSpacing: 1 }}
+                style={{ background: 'none', border: 'none', color: colors.goldDim, fontSize: 10, cursor: 'pointer', letterSpacing: 1 }}
               >
                 {showAllInteractions ? 'COLLAPSE' : 'VIEW ALL'}
               </button>
@@ -340,7 +340,7 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
           )}
 
           {interactions.length === 0 && (
-            <div style={{ fontSize: 10, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic' }}>No interactions logged.</div>
+            <div style={{ fontSize: 12, color: 'rgba(240,224,196,0.2)', fontStyle: 'italic' }}>No interactions logged.</div>
           )}
           {(showAllInteractions ? interactions : interactions.slice(0, 5)).map(i => {
             const otherIds = [
@@ -349,27 +349,27 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
             ];
             const others = otherIds.map(id => personMap.get(id)).filter(Boolean) as Person[];
             return (
-              <div key={i.id} style={{ padding: '5px 0', borderBottom: `1px solid rgba(200,160,32,0.06)`, fontSize: 10 }}>
+              <div key={i.id} style={{ padding: '5px 0', borderBottom: `1px solid rgba(200,160,32,0.06)`, fontSize: 12 }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <span style={{ color: colors.goldDim, fontSize: 8, letterSpacing: 1, textTransform: 'uppercase' }}>{i.type}</span>
-                  <span style={{ color: colors.textFaint, fontSize: 9 }}>{i.date}</span>
+                  <span style={{ color: colors.goldDim, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>{i.type}</span>
+                  <span style={{ color: colors.textFaint, fontSize: 11 }}>{i.date}</span>
                   <button
                     onClick={() => { setEditInteraction(i); setShowInteractionForm(true); }}
                     title="Edit interaction"
-                    style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'rgba(200,160,32,0.4)', fontSize: 10, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
+                    style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'rgba(200,160,32,0.4)', fontSize: 12, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
                   >✎</button>
                   <button
                     onClick={() => handleDeleteInteraction(i.id)}
                     title="Delete interaction"
-                    style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.4)', fontSize: 11, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
+                    style={{ background: 'none', border: 'none', color: 'rgba(200,80,80,0.4)', fontSize: 13, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}
                   >×</button>
                 </div>
                 {others.length > 0 && (
-                  <div style={{ color: colors.textFaint, fontSize: 9, marginTop: 2 }}>
+                  <div style={{ color: colors.textFaint, fontSize: 11, marginTop: 2 }}>
                     with {others.map(p => p.name.split(' ')[0]).join(', ')}
                   </div>
                 )}
-                {i.notes && <div style={{ color: colors.textDim, fontSize: 10, marginTop: 2, fontStyle: 'italic' }}>{i.notes}</div>}
+                {i.notes && <div style={{ color: colors.textDim, fontSize: 12, marginTop: 2, fontStyle: 'italic' }}>{i.notes}</div>}
               </div>
             );
           })}
@@ -380,7 +380,7 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
               background: 'transparent',
               border: `1px dashed rgba(60,179,113,0.25)`,
               color: colors.greenDim,
-              fontSize: 9, letterSpacing: 1.5,
+              fontSize: 11, letterSpacing: 1.5,
               cursor: 'pointer',
             }}
           >
@@ -400,11 +400,11 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
             background: person.alwaysInSync ? 'rgba(60,179,113,0.12)' : 'transparent',
             border: `1px solid ${person.alwaysInSync ? colors.greenBorder : 'rgba(60,179,113,0.2)'}`,
             color: person.alwaysInSync ? colors.green : colors.greenDim,
-            fontSize: 9, letterSpacing: 1.5, cursor: 'pointer',
+            fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
           }}
         >
-          <span style={{ fontSize: 12 }}>⟳</span>
+          <span style={{ fontSize: 14 }}>⟳</span>
           {person.alwaysInSync ? 'ALWAYS IN SYNC · RESET' : 'MARK AS ALWAYS IN SYNC'}
         </button>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -415,7 +415,7 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
               background: 'rgba(60,179,113,0.06)',
               border: `1px solid rgba(60,179,113,0.3)`,
               color: colors.green,
-              fontSize: 9, letterSpacing: 1.5,
+              fontSize: 11, letterSpacing: 1.5,
               cursor: 'pointer',
             }}
           >
@@ -428,7 +428,7 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
               background: 'rgba(200,60,60,0.06)',
               border: `1px solid rgba(200,60,60,0.25)`,
               color: 'rgba(200,80,80,0.7)',
-              fontSize: 9, letterSpacing: 1.5,
+              fontSize: 11, letterSpacing: 1.5,
               cursor: 'pointer',
             }}
           >
