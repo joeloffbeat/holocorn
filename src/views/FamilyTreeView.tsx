@@ -52,6 +52,44 @@ function initials(name: string) {
   return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
 }
 
+/**
+ * Appends circle + avatar/initials + name label to a node group.
+ * If person has an avatarUrl the image is clipped to a circle; otherwise initials are shown.
+ */
+function appendNodeContent(
+  g: d3.Selection<SVGGElement, any, any, any>,
+  person: Person,
+  r: number,
+  strokeWidth: number,
+  color: string,
+  fill: string,
+  defs: d3.Selection<SVGDefsElement, unknown, null, undefined>,
+) {
+  if (person.avatarUrl) {
+    const clipId = `clip-${person.id}`;
+    defs.append('clipPath').attr('id', clipId).append('circle').attr('r', r - 2);
+    g.append('circle').attr('r', r).attr('fill', 'transparent').attr('stroke', color).attr('stroke-width', strokeWidth);
+    g.append('image')
+      .attr('href', person.avatarUrl)
+      .attr('x', -(r - 2)).attr('y', -(r - 2))
+      .attr('width', (r - 2) * 2).attr('height', (r - 2) * 2)
+      .attr('preserveAspectRatio', 'xMidYMid slice')
+      .attr('clip-path', `url(#${clipId})`);
+  } else {
+    g.append('circle').attr('r', r).attr('fill', fill).attr('stroke', color).attr('stroke-width', strokeWidth);
+    g.append('text')
+      .attr('text-anchor', 'middle').attr('dy', '0.35em')
+      .attr('fill', color).attr('font-size', 11)
+      .attr('font-family', "'Courier New', monospace").attr('font-weight', 'bold')
+      .text(initials(person.name));
+  }
+  g.append('text')
+    .attr('text-anchor', 'middle').attr('dy', r + 18)
+    .attr('fill', 'rgba(240,224,196,0.5)').attr('font-size', 9)
+    .attr('font-family', "'Courier New', monospace")
+    .text(person.name.split(' ')[0]);
+}
+
 /** Returns an SVG path string connecting two node circles edge-to-edge. */
 function circleBorderPath(sx: number, sy: number, tx: number, ty: number, r = 24): string {
   const dx = tx - sx;
@@ -73,6 +111,7 @@ function renderSpouseNodes(
   hGap: number,
   onSelect: (p: Person) => void,
   coupleBarPairs: Set<string> = new Set(),
+  defs: d3.Selection<SVGDefsElement, unknown, null, undefined> = d3.select<SVGDefsElement, unknown>(document.createElementNS('http://www.w3.org/2000/svg', 'defs')),
 ) {
   const renderedIds = new Set(nodes.map(n => n.data.person.id));
 
@@ -109,26 +148,8 @@ function renderSpouseNodes(
 
       const spouseColor = TYPE_COLOR[spouse.type];
       const spouseFill = TYPE_FILL[spouse.type];
-
-      spouseG.append('circle')
-        .attr('r', 24)
-        .attr('fill', spouseFill)
-        .attr('stroke', spouseColor)
-        .attr('stroke-width', 1)
-        .attr('stroke-dasharray', '3,2');
-
-      spouseG.append('text')
-        .attr('text-anchor', 'middle').attr('dy', '0.35em')
-        .attr('fill', spouseColor)
-        .attr('font-size', 11).attr('font-family', "'Courier New', monospace")
-        .attr('font-weight', 'bold')
-        .text(initials(spouse.name));
-
-      spouseG.append('text')
-        .attr('text-anchor', 'middle').attr('dy', 42)
-        .attr('fill', 'rgba(240,224,196,0.5)')
-        .attr('font-size', 9).attr('font-family', "'Courier New', monospace")
-        .text(spouse.name.split(' ')[0]);
+      appendNodeContent(spouseG, spouse, 24, 1, spouseColor, spouseFill, defs);
+      spouseG.select<SVGCircleElement>('circle').attr('stroke-dasharray', '3,2');
     }
   });
 }
@@ -355,6 +376,8 @@ export default function FamilyTreeView() {
     const renderedNodes = hierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
     const coupleBarPairs = renderOrthogonalEdges(g, renderedNodes, persons, relationships, nodeW, hGap);
 
+    const svgDefs = svg.append<SVGDefsElement>('defs');
+
     // Nodes
     const nodeG = g.selectAll('g.node')
       .data(hierarchy.descendants())
@@ -367,30 +390,18 @@ export default function FamilyTreeView() {
       .style('cursor', 'pointer')
       .on('click', (_, d) => { setSelected(d.data.person); });
 
-    nodeG.append('circle')
-      .attr('r', 24)
-      .attr('fill', d => TYPE_FILL[d.data.person.type])
-      .attr('stroke', d => TYPE_COLOR[d.data.person.type])
-      .attr('stroke-width', d => d.data.person.id === basePerson?.id ? 2 : 1);
+    nodeG.each(function(d) {
+      const person = d.data.person;
+      appendNodeContent(
+        d3.select<SVGGElement, typeof d>(this),
+        person, 24,
+        person.id === basePerson?.id ? 2 : 1,
+        TYPE_COLOR[person.type], TYPE_FILL[person.type],
+        svgDefs,
+      );
+    });
 
-    nodeG.append('text')
-      .attr('text-anchor', 'middle')
-      .attr('dy', '0.35em')
-      .attr('fill', d => TYPE_COLOR[d.data.person.type])
-      .attr('font-size', 11)
-      .attr('font-family', "'Courier New', monospace")
-      .attr('font-weight', 'bold')
-      .text(d => initials(d.data.person.name));
-
-    nodeG.append('text')
-      .attr('text-anchor', 'middle')
-      .attr('dy', 42)
-      .attr('fill', 'rgba(240,224,196,0.5)')
-      .attr('font-size', 9)
-      .attr('font-family', "'Courier New', monospace")
-      .text(d => d.data.person.name.split(' ')[0]);
-
-    renderSpouseNodes(g, renderedNodes, persons, relationships, basePerson, nodeW, hGap, setSelected, coupleBarPairs);
+    renderSpouseNodes(g, renderedNodes, persons, relationships, basePerson, nodeW, hGap, setSelected, coupleBarPairs, svgDefs);
   }
 
   function renderAllTrees() {
@@ -404,6 +415,7 @@ export default function FamilyTreeView() {
     const nodeW = 120, nodeH = 50, hGap = 40, vGap = 80;
     const treeSepGap = 160;
 
+    const svgDefs = svg.append<SVGDefsElement>('defs');
     const g = svg.append('g');
     const zoom = d3.zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.1, 3])
@@ -446,26 +458,18 @@ export default function FamilyTreeView() {
         .style('cursor', 'pointer')
         .on('click', (_, d) => setSelected(d.data.person));
 
-      nodeG.append('circle')
-        .attr('r', 24)
-        .attr('fill', d => TYPE_FILL[d.data.person.type])
-        .attr('stroke', d => TYPE_COLOR[d.data.person.type])
-        .attr('stroke-width', d => d.data.person.id === comp.root.id ? 2 : 1);
+      nodeG.each(function(d) {
+        const person = d.data.person;
+        appendNodeContent(
+          d3.select<SVGGElement, typeof d>(this),
+          person, 24,
+          person.id === comp.root.id ? 2 : 1,
+          TYPE_COLOR[person.type], TYPE_FILL[person.type],
+          svgDefs,
+        );
+      });
 
-      nodeG.append('text')
-        .attr('text-anchor', 'middle').attr('dy', '0.35em')
-        .attr('fill', d => TYPE_COLOR[d.data.person.type])
-        .attr('font-size', 11).attr('font-family', "'Courier New', monospace")
-        .attr('font-weight', 'bold')
-        .text(d => initials(d.data.person.name));
-
-      nodeG.append('text')
-        .attr('text-anchor', 'middle').attr('dy', 42)
-        .attr('fill', 'rgba(240,224,196,0.5)')
-        .attr('font-size', 9).attr('font-family', "'Courier New', monospace")
-        .text(d => d.data.person.name.split(' ')[0]);
-
-      renderSpouseNodes(subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>, nodes, persons, relationships, null, nodeW, hGap, setSelected, subCoupleBarPairs);
+      renderSpouseNodes(subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>, nodes, persons, relationships, null, nodeW, hGap, setSelected, subCoupleBarPairs, svgDefs);
 
       currentX += treeW + treeSepGap;
     });

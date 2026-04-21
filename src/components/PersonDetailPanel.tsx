@@ -4,6 +4,8 @@ import { colors, spacing } from '../theme/tokens';
 import { getRelationshipsForPerson, createRelationship, updateRelationship, deleteRelationship } from '../db/RelationshipRepository';
 import RelationshipFormModal from './RelationshipFormModal';
 import { formatDateShort } from '../utils/dates';
+import { SIGN_GLYPH, SIGN_LABEL } from '../utils/astrology';
+import type { ZodiacSign } from '../utils/astrology';
 import { getInteractionsForPerson, createInteraction, updateInteraction, deleteInteraction } from '../db/InteractionRepository';
 import InteractionFormModal from './InteractionFormModal';
 import { getAllPersons, updatePerson } from '../db/PersonRepository';
@@ -210,6 +212,38 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
               {person.birthDate && person.deathDate && ' · '}
               {person.deathDate && `d. ${formatDateShort(person.deathDate)}`}
             </div>
+          </div>
+        )}
+
+        {/* Astrology */}
+        {(person.sunSign || person.moonSign || person.risingSign || person.birthPlace) && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 7, color: colors.textFaint, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>ASTROLOGY</div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {person.sunSign && (
+                <span style={{ fontSize: 10, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <span style={{ fontSize: 9, opacity: 0.6 }}>☉</span>
+                  {SIGN_GLYPH[person.sunSign as ZodiacSign] ?? ''} {SIGN_LABEL[person.sunSign as ZodiacSign] ?? person.sunSign}
+                </span>
+              )}
+              {person.moonSign && (
+                <span style={{ fontSize: 10, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <span style={{ fontSize: 9, opacity: 0.6 }}>☽</span>
+                  {SIGN_GLYPH[person.moonSign as ZodiacSign] ?? ''} {SIGN_LABEL[person.moonSign as ZodiacSign] ?? person.moonSign}
+                </span>
+              )}
+              {person.risingSign && (
+                <span style={{ fontSize: 10, color: colors.gold, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <span style={{ fontSize: 9, opacity: 0.6 }}>↑</span>
+                  {SIGN_GLYPH[person.risingSign as ZodiacSign] ?? ''} {SIGN_LABEL[person.risingSign as ZodiacSign] ?? person.risingSign}
+                </span>
+              )}
+            </div>
+            {person.birthPlace && (
+              <div style={{ fontSize: 10, color: colors.textFaint, marginTop: 4 }}>
+                📍 {person.birthPlace}
+              </div>
+            )}
           </div>
         )}
 

@@ -9,8 +9,11 @@ import {
 import PersonFormModal from '../components/PersonFormModal';
 import PersonDetailPanel from '../components/PersonDetailPanel';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
+import { getSunSign, getMoonSign, ZODIAC_SIGNS, SIGN_GLYPH, SIGN_LABEL } from '../utils/astrology';
+import type { ZodiacSign } from '../utils/astrology';
 
 type PersonTypeFilter = 'all' | 'living' | 'historical' | 'unknown';
+type ZodiacFilterMode = 'sun' | 'moon' | 'rising';
 
 const TYPE_COLOR: Record<Person['type'], string> = {
   living: colors.nodeLiving,
@@ -26,6 +29,8 @@ export default function PersonListView() {
   const [persons, setPersons] = useState<Person[]>([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<PersonTypeFilter>('all');
+  const [zodiacFilter, setZodiacFilter] = useState<ZodiacSign | null>(null);
+  const [zodiacMode, setZodiacMode] = useState<ZodiacFilterMode>('sun');
   const [selected, setSelected] = useState<Person | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<Person | null>(null);
@@ -34,6 +39,22 @@ export default function PersonListView() {
   const load = useCallback(async () => {
     const results = search ? await searchPersons(search) : await getAllPersons();
     setPersons(results);
+
+    // Silently backfill sun/moon signs for persons that are missing them
+    const toFill = results.filter(p =>
+      p.birthDate && p.birthDate.split('-').length >= 3 &&
+      (!p.sunSign || (p.birthTime && !p.moonSign)),
+    );
+    if (toFill.length > 0) {
+      await Promise.all(toFill.map(p => {
+        const updates: Partial<CreatePersonInput> = {};
+        if (!p.sunSign) { const s = getSunSign(p.birthDate!); if (s) updates.sunSign = s; }
+        if (p.birthTime && !p.moonSign) { const m = getMoonSign(p.birthDate!, p.birthTime); if (m) updates.moonSign = m; }
+        return Object.keys(updates).length > 0 ? updatePerson(p.id, updates) : Promise.resolve(p);
+      }));
+      const refreshed = search ? await searchPersons(search) : await getAllPersons();
+      setPersons(refreshed);
+    }
   }, [search]);
 
   useEffect(() => { load(); }, [load]);
@@ -67,7 +88,13 @@ export default function PersonListView() {
     await load();
   }
 
-  const filtered = filter === 'all' ? persons : persons.filter(p => p.type === filter);
+  const filtered = persons
+    .filter(p => filter === 'all' || p.type === filter)
+    .filter(p => {
+      if (!zodiacFilter) return true;
+      const field = zodiacMode === 'sun' ? p.sunSign : zodiacMode === 'moon' ? p.moonSign : p.risingSign;
+      return field === zodiacFilter;
+    });
 
   return (
     <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
@@ -100,8 +127,8 @@ export default function PersonListView() {
           </div>
         </div>
 
-        {/* Search + filter */}
-        <div style={{ padding: '10px 20px', borderBottom: `1px solid ${colors.sidebarBorder}`, display: 'flex', gap: 8, flexShrink: 0 }}>
+        {/* Search + type filter */}
+        <div style={{ padding: '10px 20px', borderBottom: `1px solid rgba(200,160,32,0.07)`, display: 'flex', gap: 8, flexShrink: 0 }}>
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -118,20 +145,41 @@ export default function PersonListView() {
             }}
           />
           {(['all', 'living', 'historical', 'unknown'] as PersonTypeFilter[]).map(f => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              style={{
-                background: filter === f ? 'rgba(60,179,113,0.1)' : 'transparent',
-                border: `1px solid ${filter === f ? colors.greenBorder : 'rgba(240,224,196,0.1)'}`,
-                color: filter === f ? colors.green : colors.textFaint,
-                padding: '5px 10px', fontSize: 8, letterSpacing: 1, cursor: 'pointer',
-                textTransform: 'uppercase',
-              }}
-            >
-              {f}
+            <button key={f} onClick={() => setFilter(f)} style={{
+              background: filter === f ? 'rgba(60,179,113,0.1)' : 'transparent',
+              border: `1px solid ${filter === f ? colors.greenBorder : 'rgba(240,224,196,0.1)'}`,
+              color: filter === f ? colors.green : colors.textFaint,
+              padding: '5px 10px', fontSize: 8, letterSpacing: 1, cursor: 'pointer', textTransform: 'uppercase',
+            }}>{f}</button>
+          ))}
+        </div>
+
+        {/* Zodiac sign filter */}
+        <div style={{ padding: '7px 20px', borderBottom: `1px solid ${colors.sidebarBorder}`, display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
+          {/* Mode toggle */}
+          {(['sun','moon','rising'] as ZodiacFilterMode[]).map(m => (
+            <button key={m} onClick={() => { setZodiacMode(m); setZodiacFilter(null); }} style={{
+              background: zodiacMode === m && zodiacFilter ? 'rgba(200,160,32,0.12)' : 'transparent',
+              border: `1px solid rgba(200,160,32,${zodiacMode === m ? '0.3' : '0.1'})`,
+              color: zodiacMode === m ? colors.gold : colors.textFaint,
+              padding: '3px 7px', fontSize: 9, letterSpacing: 1, cursor: 'pointer',
+            }}>
+              {m === 'sun' ? '☉' : m === 'moon' ? '☽' : '↑'}
             </button>
           ))}
+          <div style={{ width: 1, height: 14, background: 'rgba(200,160,32,0.15)' }} />
+          {/* Sign chips */}
+          {ZODIAC_SIGNS.map(sign => (
+            <button key={sign} onClick={() => setZodiacFilter(zodiacFilter === sign ? null : sign)} title={SIGN_LABEL[sign]} style={{
+              background: zodiacFilter === sign ? 'rgba(200,160,32,0.15)' : 'transparent',
+              border: `1px solid ${zodiacFilter === sign ? 'rgba(200,160,32,0.5)' : 'rgba(200,160,32,0.1)'}`,
+              color: zodiacFilter === sign ? colors.gold : colors.textFaint,
+              padding: '3px 5px', fontSize: 11, cursor: 'pointer', lineHeight: 1,
+            }}>{SIGN_GLYPH[sign]}</button>
+          ))}
+          {zodiacFilter && (
+            <button onClick={() => setZodiacFilter(null)} style={{ background: 'none', border: 'none', color: colors.textFaint, fontSize: 10, cursor: 'pointer', marginLeft: 2 }}>×</button>
+          )}
         </div>
 
         {/* Person list */}
@@ -156,22 +204,27 @@ export default function PersonListView() {
               }}
             >
               {/* Avatar */}
-              <div style={{
-                width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
-                background: `rgba(${person.type === 'living' ? '60,179,113' : person.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
-                border: `1px solid ${TYPE_COLOR[person.type]}`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 11, fontWeight: 'bold', color: TYPE_COLOR[person.type],
-              }}>
-                {initials(person.name)}
-              </div>
+              {person.avatarUrl ? (
+                <img src={person.avatarUrl} alt={person.name} style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', border: `1px solid ${TYPE_COLOR[person.type]}`, flexShrink: 0 }} />
+              ) : (
+                <div style={{
+                  width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
+                  background: `rgba(${person.type === 'living' ? '60,179,113' : person.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
+                  border: `1px solid ${TYPE_COLOR[person.type]}`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 11, fontWeight: 'bold', color: TYPE_COLOR[person.type],
+                }}>
+                  {initials(person.name)}
+                </div>
+              )}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {person.name}
                 </div>
-                <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2, display: 'flex', gap: 8 }}>
+                <div style={{ fontSize: 9, color: colors.textFaint, marginTop: 2, display: 'flex', gap: 8, alignItems: 'center' }}>
                   <span style={{ color: TYPE_COLOR[person.type] }}>{person.type}</span>
                   {person.birthDate && <span>b. {formatDateShort(person.birthDate)}</span>}
+                  {person.sunSign && <span style={{ color: colors.goldDim }}>{SIGN_GLYPH[person.sunSign as ZodiacSign]}</span>}
                 </div>
               </div>
             </div>

@@ -13,6 +13,11 @@ function rowToPerson(row: Record<string, unknown>): Person {
     story: (row.story as string) ?? '',
     alwaysInSync: (row.always_in_sync as boolean) ?? false,
     avatarUrl: (row.avatar_url as string | null) ?? undefined,
+    birthTime: (row.birth_time as string | null) ?? undefined,
+    birthPlace: (row.birth_place as string | null) ?? undefined,
+    sunSign: (row.sun_sign as string | null) ?? undefined,
+    moonSign: (row.moon_sign as string | null) ?? undefined,
+    risingSign: (row.rising_sign as string | null) ?? undefined,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
@@ -58,6 +63,11 @@ export async function createPerson(input: CreatePersonInput & { id?: string }): 
     family_tree_ids: input.familyTreeIds ?? [],
     story: input.story ?? '',
     avatar_url: input.avatarUrl ?? null,
+    birth_time: input.birthTime ?? null,
+    birth_place: input.birthPlace ?? null,
+    sun_sign: input.sunSign ?? null,
+    moon_sign: input.moonSign ?? null,
+    rising_sign: input.risingSign ?? null,
     created_at: now,
     updated_at: now,
   };
@@ -80,6 +90,11 @@ export async function updatePerson(id: string, input: UpdatePersonInput): Promis
   if (input.story !== undefined) updates.story = input.story;
   if (input.alwaysInSync !== undefined) updates.always_in_sync = input.alwaysInSync;
   if ('avatarUrl' in input) updates.avatar_url = input.avatarUrl ?? null;
+  if ('birthTime' in input) updates.birth_time = input.birthTime ?? null;
+  if ('birthPlace' in input) updates.birth_place = input.birthPlace ?? null;
+  if ('sunSign' in input) updates.sun_sign = input.sunSign ?? null;
+  if ('moonSign' in input) updates.moon_sign = input.moonSign ?? null;
+  if ('risingSign' in input) updates.rising_sign = input.risingSign ?? null;
 
   const { data, error } = await supabase
     .from('persons')

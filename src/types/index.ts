@@ -12,6 +12,11 @@ export interface Person {
   story: string;
   alwaysInSync?: boolean;  // last contact always treated as today; user resets to unset
   avatarUrl?: string;      // Supabase Storage public URL
+  birthTime?: string;      // "HH:MM" — used for moon sign calculation
+  birthPlace?: string;
+  sunSign?: string;        // auto-derived from birthDate
+  moonSign?: string;       // auto-derived from birthDate + birthTime
+  risingSign?: string;     // manual — needs precise time + coordinates
   createdAt: string;
   updatedAt: string;
 }
