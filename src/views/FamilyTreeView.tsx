@@ -103,6 +103,19 @@ function appendNodeContent(
     .text(person.name.split(' ')[0]);
 }
 
+/** Computes horizontal space needed to render the ancestor subtree above a person without overlapping. */
+function ancestorWidth(personId: string, relationships: Relationship[], visited: Set<string>, nodeW: number, hGap: number): number {
+  const parentIds = relationships
+    .filter(r => r.type === 'parent' && r.toId === personId && !visited.has(r.fromId))
+    .map(r => r.fromId);
+  if (parentIds.length === 0) return nodeW;
+  const newV = new Set([...visited, personId]);
+  if (parentIds.length === 1) return ancestorWidth(parentIds[0], relationships, newV, nodeW, hGap);
+  const w1 = ancestorWidth(parentIds[0], relationships, newV, nodeW, hGap);
+  const w2 = ancestorWidth(parentIds[1], relationships, newV, nodeW, hGap);
+  return w1 + hGap + w2;
+}
+
 /**
  * Recursively renders the ancestor chain of a person above their node position.
  * If they have one parent, it's directly above. If two, they're shown as a couple
@@ -156,9 +169,13 @@ function renderAncestorChain(
     renderedIds.add(p1Id);
     renderedIds.add(p2Id);
 
-    const spread = nodeW + hGap;
-    const p1x = x - spread / 2;
-    const p2x = x + spread / 2;
+    // Use each parent's subtree width to compute a spread that prevents grandparent overlaps
+    const newV = new Set([...renderedIds, p1Id, p2Id]);
+    const w1 = ancestorWidth(p1Id, relationships, newV, nodeW, hGap);
+    const w2 = ancestorWidth(p2Id, relationships, newV, nodeW, hGap);
+    const offset = Math.max((nodeW + hGap) / 2, w1 / 2 + hGap / 2, w2 / 2 + hGap / 2);
+    const p1x = x - offset;
+    const p2x = x + offset;
 
     g.append('line')
       .attr('x1', p1x + 24).attr('y1', parentY)
@@ -461,12 +478,6 @@ export default function FamilyTreeView() {
     svg.call(zoom);
     const svgDefs = svg.append<SVGDefsElement>('defs');
 
-    // Shared set — starts with all main-tree IDs, grows as ancestor/spouse nodes are added
-    const globalRendered = new Set<string>(mainNodes.map(n => n.data.person.id));
-
-    // Ancestors of the base person rendered above the root
-    renderAncestorChain(g, basePerson.id, baseNode.x, baseNode.y, persons, relationships, globalRendered, p => setSelected(p), svgDefs, nodeW, hGap);
-
     // Main tree edges and nodes
     const coupleBarPairs = renderOrthogonalEdges(g, mainNodes, persons, relationships, nodeW, hGap);
 
@@ -489,14 +500,16 @@ export default function FamilyTreeView() {
       );
     });
 
-    // Floating spouses with their own ancestor chains shown above
+    // Floating spouses — no ancestor chains in base mode
     renderSpouseNodes(g, mainNodes, persons, relationships, basePerson, nodeW, hGap,
-      setSelected, coupleBarPairs, svgDefs, globalRendered, true);
+      setSelected, coupleBarPairs, svgDefs, new Set(), false);
 
-    // Center using actual rendered bounding box (handles ancestor content above y=0)
-    const bbox = (g.node() as SVGGElement).getBBox();
-    const cx = width / 2 - (bbox.x + bbox.width / 2);
-    const cy = height / 2 - (bbox.y + bbox.height / 2);
+    const allXs = mainNodes.map(n => n.x);
+    const allYs = mainNodes.map(n => n.y);
+    const minX = Math.min(...allXs), maxX = Math.max(...allXs);
+    const minY = Math.min(...allYs), maxY = Math.max(...allYs);
+    const cx = width / 2 - (minX + maxX) / 2;
+    const cy = height / 2 - (minY + maxY) / 2;
     g.attr('transform', `translate(${cx},${cy})`);
   }
 
@@ -546,12 +559,19 @@ export default function FamilyTreeView() {
       const offsetX = currentX - minX + nodeW / 2;
       xOffsets.push(offsetX + (minX + treeW / 2));
 
-      const subG = g.append('g').attr('transform', `translate(${offsetX}, 80)`);
+      // Render at y=0 first, then shift down using getBBox so ancestor chains aren't clipped
+      const subG = g.append('g').attr('transform', `translate(${offsetX}, 0)`);
+      const subGTyped = subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>;
 
-      const subCoupleBarPairs = renderOrthogonalEdges(
-        subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
-        nodes, persons, relationships, nodeW, hGap,
-      );
+      // Shared rendered-IDs set for this component
+      const compRendered = new Set<string>(nodes.map(n => n.data.person.id));
+
+      // Ancestor chain above the tree root (catches parents of the root if they exist)
+      const rootNode = nodes[0];
+      renderAncestorChain(subGTyped, tree.person.id, rootNode.x, rootNode.y,
+        persons, relationships, compRendered, d => setSelected(d), svgDefs, nodeW, hGap);
+
+      const subCoupleBarPairs = renderOrthogonalEdges(subGTyped, nodes, persons, relationships, nodeW, hGap);
 
       const nodeG = subG.selectAll('g.node')
         .data(nodes)
@@ -572,12 +592,14 @@ export default function FamilyTreeView() {
         );
       });
 
-      // showAncestors=false in all-trees mode to keep each tree clean
-      renderSpouseNodes(
-        subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
-        nodes, persons, relationships, null, nodeW, hGap,
-        setSelected, subCoupleBarPairs, svgDefs, new Set(), false,
-      );
+      // Show ancestor chains for floating spouses too
+      renderSpouseNodes(subGTyped, nodes, persons, relationships, null, nodeW, hGap,
+        setSelected, subCoupleBarPairs, svgDefs, compRendered, true);
+
+      // Shift the whole subtree down so the highest ancestor sits at topMargin
+      const bbox = (subG.node() as SVGGElement).getBBox();
+      const topMargin = 60;
+      subG.attr('transform', `translate(${offsetX}, ${-bbox.y + topMargin})`);
 
       currentX += treeW + treeSepGap;
     });
