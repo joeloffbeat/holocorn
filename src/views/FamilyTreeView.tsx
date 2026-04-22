@@ -27,9 +27,11 @@ const TYPE_FILL: Record<Person['type'], string> = {
   unknown: 'rgba(240,224,196,0.05)',
 };
 
-function buildTree(rootId: string, persons: Person[], relationships: Relationship[], visited = new Set<string>()): TreeNode | null {
+function buildTree(rootId: string, persons: Person[], relationships: Relationship[], visited = new Set<string>(), globalClaimed?: Set<string>): TreeNode | null {
   if (visited.has(rootId)) return null;
+  if (globalClaimed?.has(rootId)) return null;
   visited.add(rootId);
+  globalClaimed?.add(rootId);
   const person = persons.find(p => p.id === rootId);
   if (!person) return null;
 
@@ -38,7 +40,7 @@ function buildTree(rootId: string, persons: Person[], relationships: Relationshi
   );
   const children: TreeNode[] = [];
   for (const rel of childRels) {
-    const child = buildTree(rel.toId, persons, relationships, new Set(visited));
+    const child = buildTree(rel.toId, persons, relationships, new Set(visited), globalClaimed);
     if (child) children.push(child);
   }
   return { person, children };
@@ -46,6 +48,26 @@ function buildTree(rootId: string, persons: Person[], relationships: Relationshi
 
 function treeToD3(node: TreeNode): d3.HierarchyNode<TreeNode> {
   return d3.hierarchy(node, n => n.children.length ? n.children : null);
+}
+
+/** Walks the ancestor chain of personId (following parent rels upward) and returns all top-level roots. */
+function findPersonRoots(personId: string, persons: Person[], relationships: Relationship[]): Person[] {
+  const parentRels = relationships.filter(r => r.type === 'parent');
+  const visited = new Set<string>();
+  const roots: Person[] = [];
+  function walkUp(id: string) {
+    if (visited.has(id)) return;
+    visited.add(id);
+    const myParentIds = parentRels.filter(r => r.toId === id).map(r => r.fromId);
+    if (myParentIds.length === 0) {
+      const p = persons.find(p => p.id === id);
+      if (p) roots.push(p);
+    } else {
+      for (const pid of myParentIds) walkUp(pid);
+    }
+  }
+  walkUp(personId);
+  return roots;
 }
 
 function initials(name: string) {
@@ -349,39 +371,116 @@ export default function FamilyTreeView() {
     const width = svgRef.current.clientWidth || 800;
     const height = svgRef.current.clientHeight || 600;
     const nodeW = 120, nodeH = 50, hGap = 40, vGap = 80;
+    const treeLayoutFn = d3.tree<TreeNode>().nodeSize([nodeW + hGap, nodeH + vGap]);
 
+    // Layout main tree
     const hierarchy = treeToD3(root);
-    const treeLayout = d3.tree<TreeNode>().nodeSize([nodeW + hGap, nodeH + vGap]);
-    treeLayout(hierarchy);
+    treeLayoutFn(hierarchy);
+    const mainNodes = hierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
+    const baseNode = mainNodes[0]; // root is always first
+    const mainNodeIds = new Set(mainNodes.map(n => n.data.person.id));
+
+    // Build spouse ancestor trees: for each external spouse who has an ancestor lineage,
+    // build their tree and translate it so the spouse node aligns with the floating spouse position.
+    interface SpouseTree {
+      spouseId: string;
+      nodes: d3.HierarchyPointNode<TreeNode>[];
+      tx: number; // translation to apply to the sub-g
+      ty: number;
+    }
+    const spouseTrees: SpouseTree[] = [];
+    const renderedInSpouseTree = new Set<string>(); // suppress floating node for these
+
+    const floatX = baseNode.x - (nodeW + hGap / 2);
+    const floatY = baseNode.y;
+
+    const extSpouseIds = relationships
+      .filter(r => r.type === 'spouse' && (r.fromId === basePerson.id || r.toId === basePerson.id))
+      .map(r => r.fromId === basePerson.id ? r.toId : r.fromId)
+      .filter(id => !mainNodeIds.has(id));
+
+    for (const spouseId of extSpouseIds) {
+      const ancestorRoots = findPersonRoots(spouseId, persons, relationships)
+        .filter(r => r.id !== spouseId); // empty means spouse has no parents → show as floating node
+      if (ancestorRoots.length === 0) continue;
+
+      for (const aRoot of ancestorRoots) {
+        const aTree = buildTree(aRoot.id, persons, relationships);
+        if (!aTree) continue;
+        const aHierarchy = d3.hierarchy(aTree, n => n.children.length ? n.children : null);
+        treeLayoutFn(aHierarchy);
+        const aNodes = aHierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
+        const spouseNodeInTree = aNodes.find(n => n.data.person.id === spouseId);
+        if (!spouseNodeInTree) continue;
+        spouseTrees.push({
+          spouseId,
+          nodes: aNodes,
+          tx: floatX - spouseNodeInTree.x,
+          ty: floatY - spouseNodeInTree.y,
+        });
+        renderedInSpouseTree.add(spouseId);
+      }
+    }
 
     const g = svg.append('g');
-
-    // Zoom
     const zoom = d3.zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.2, 3])
       .on('zoom', (event) => { g.attr('transform', event.transform); });
     svg.call(zoom);
-
-    // Center
-    const nodes = hierarchy.descendants();
-    const xs = nodes.map(n => (n as d3.HierarchyPointNode<TreeNode>).x);
-    const ys = nodes.map(n => (n as d3.HierarchyPointNode<TreeNode>).y);
-    const minX = Math.min(...xs), maxX = Math.max(...xs);
-    const minY = Math.min(...ys), maxY = Math.max(...ys);
-    const treeW = maxX - minX + nodeW;
-    const treeH = maxY - minY + nodeH;
-    const tx = width / 2 - (minX + treeW / 2);
-    const ty = height / 2 - (minY + treeH / 2);
-    g.attr('transform', `translate(${tx},${ty})`);
-
-    const renderedNodes = hierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
-    const coupleBarPairs = renderOrthogonalEdges(g, renderedNodes, persons, relationships, nodeW, hGap);
-
     const svgDefs = svg.append<SVGDefsElement>('defs');
 
-    // Nodes
+    // Render spouse ancestor trees (edges first, then nodes)
+    for (const st of spouseTrees) {
+      const stG = g.append('g').attr('transform', `translate(${st.tx},${st.ty})`);
+      const stCoupleBarPairs = renderOrthogonalEdges(
+        stG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
+        st.nodes, persons, relationships, nodeW, hGap,
+      );
+      const stNodeG = stG.selectAll('g.node').data(st.nodes).enter().append('g')
+        .attr('class', 'node')
+        .attr('transform', d => `translate(${d.x},${d.y})`)
+        .style('cursor', 'pointer')
+        .on('click', (_, d) => setSelected(d.data.person));
+      stNodeG.each(function(d) {
+        const person = d.data.person;
+        appendNodeContent(
+          d3.select<SVGGElement, typeof d>(this), person, 24,
+          person.id === st.spouseId ? 2 : 1,
+          TYPE_COLOR[person.type], TYPE_FILL[person.type], svgDefs,
+        );
+      });
+      // Suppress floating nodes for people already in main tree
+      renderSpouseNodes(
+        stG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
+        st.nodes, persons, relationships, null, nodeW, hGap,
+        setSelected, stCoupleBarPairs, svgDefs, mainNodeIds,
+      );
+    }
+
+    // Main tree edges
+    const coupleBarPairs = renderOrthogonalEdges(g, mainNodes, persons, relationships, nodeW, hGap);
+
+    // If basePerson has a spouse in an ancestor tree but no children (no couple bar drawn),
+    // draw an explicit dashed spouse connector.
+    for (const st of spouseTrees) {
+      if (!coupleBarPairs.has(`${basePerson.id}:${st.spouseId}`) &&
+          !coupleBarPairs.has(`${st.spouseId}:${basePerson.id}`)) {
+        const sx = floatX, sy = floatY, tx2 = baseNode.x, ty2 = baseNode.y;
+        const dist = Math.abs(tx2 - sx);
+        if (dist > 48) {
+          g.append('line')
+            .attr('x1', sx + 24).attr('y1', sy)
+            .attr('x2', tx2 - 24).attr('y2', ty2)
+            .attr('stroke', colors.edgeSpouse)
+            .attr('stroke-width', 1)
+            .attr('stroke-dasharray', '4,3');
+        }
+      }
+    }
+
+    // Main tree nodes
     const nodeG = g.selectAll('g.node')
-      .data(hierarchy.descendants())
+      .data(mainNodes)
       .enter().append('g')
       .attr('class', 'node')
       .attr('transform', d => {
@@ -402,7 +501,20 @@ export default function FamilyTreeView() {
       );
     });
 
-    renderSpouseNodes(g, renderedNodes, persons, relationships, basePerson, nodeW, hGap, setSelected, coupleBarPairs, svgDefs);
+    // Floating spouses — skip anyone already rendered in a spouse ancestor tree
+    renderSpouseNodes(g, mainNodes, persons, relationships, basePerson, nodeW, hGap, setSelected, coupleBarPairs, svgDefs, renderedInSpouseTree);
+
+    // Center over combined bounding box (main tree + all spouse trees)
+    const allXs: number[] = [...mainNodes.map(n => n.x)];
+    const allYs: number[] = [...mainNodes.map(n => n.y)];
+    for (const st of spouseTrees) {
+      for (const n of st.nodes) { allXs.push(n.x + st.tx); allYs.push(n.y + st.ty); }
+    }
+    const minX = Math.min(...allXs), maxX = Math.max(...allXs);
+    const minY = Math.min(...allYs), maxY = Math.max(...allYs);
+    const cx = width / 2 - (minX + maxX) / 2;
+    const cy = height / 2 - (minY + maxY) / 2;
+    g.attr('transform', `translate(${cx},${cy})`);
   }
 
   function renderAllTrees() {
@@ -440,8 +552,9 @@ export default function FamilyTreeView() {
         treeW: number;
       }
       const subTrees: SubTree[] = [];
+      const globalClaimed = new Set<string>();
       for (const rootPerson of comp.roots) {
-        const tree = buildTree(rootPerson.id, persons, relationships);
+        const tree = buildTree(rootPerson.id, persons, relationships, new Set(), globalClaimed);
         if (!tree) continue;
         const hierarchy = d3.hierarchy(tree, n => n.children.length ? n.children : null);
         d3.tree<TreeNode>().nodeSize([nodeW + hGap, nodeH + vGap])(hierarchy);
