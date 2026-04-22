@@ -112,8 +112,9 @@ function renderSpouseNodes(
   onSelect: (p: Person) => void,
   coupleBarPairs: Set<string> = new Set(),
   defs: d3.Selection<SVGDefsElement, unknown, null, undefined> = d3.select<SVGDefsElement, unknown>(document.createElementNS('http://www.w3.org/2000/svg', 'defs')),
+  extraRenderedIds: Set<string> = new Set(),
 ) {
-  const renderedIds = new Set(nodes.map(n => n.data.person.id));
+  const renderedIds = new Set([...nodes.map(n => n.data.person.id), ...extraRenderedIds]);
 
   nodes.forEach(node => {
     const spouseRels = relationships.filter(
@@ -257,7 +258,7 @@ function renderOrthogonalEdges(
 type TreeMode = 'base' | 'all';
 
 interface ComponentInfo {
-  root: Person;
+  roots: Person[];
   nodeCount: number;
   persons: Person[];
 }
@@ -289,8 +290,8 @@ function findConnectedComponents(persons: Person[], relationships: Relationship[
         if (!visited.has(neighbor)) queue.push(neighbor);
       }
     }
-    const root = component.find(p => !childIds.has(p.id)) ?? component[0];
-    components.push({ root, nodeCount: component.length, persons: component });
+    const roots = component.filter(p => !childIds.has(p.id));
+    components.push({ roots: roots.length > 0 ? roots : [component[0]], nodeCount: component.length, persons: component });
   }
 
   return components.sort((a, b) => b.nodeCount - a.nodeCount);
@@ -426,52 +427,80 @@ export default function FamilyTreeView() {
     const components = findConnectedComponents(persons, relationships);
     let currentX = 0;
     const xOffsets: number[] = [];
+    const rootIntraGap = 80; // gap between sibling lineages within the same component
 
     components.forEach(comp => {
-      const tree = buildTree(comp.root.id, persons, relationships);
-      if (!tree) { xOffsets.push(currentX); return; }
+      // Build all subtrees for this component first so we can collect all main-node IDs
+      // and pass them to renderSpouseNodes to prevent double-rendering cross-lineage spouses.
+      interface SubTree {
+        rootPerson: Person;
+        nodes: d3.HierarchyPointNode<TreeNode>[];
+        nodeIds: Set<string>;
+        minX: number;
+        treeW: number;
+      }
+      const subTrees: SubTree[] = [];
+      for (const rootPerson of comp.roots) {
+        const tree = buildTree(rootPerson.id, persons, relationships);
+        if (!tree) continue;
+        const hierarchy = d3.hierarchy(tree, n => n.children.length ? n.children : null);
+        d3.tree<TreeNode>().nodeSize([nodeW + hGap, nodeH + vGap])(hierarchy);
+        const nodes = hierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
+        const xs = nodes.map(n => n.x);
+        const minX = Math.min(...xs);
+        const maxX = Math.max(...xs);
+        subTrees.push({ rootPerson, nodes, nodeIds: new Set(nodes.map(n => n.data.person.id)), minX, treeW: maxX - minX + nodeW });
+      }
 
-      const hierarchy = d3.hierarchy(tree, n => n.children.length ? n.children : null);
-      const treeLayout = d3.tree<TreeNode>().nodeSize([nodeW + hGap, nodeH + vGap]);
-      treeLayout(hierarchy);
+      if (subTrees.length === 0) { xOffsets.push(currentX); return; }
 
-      const nodes = hierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
-      const xs = nodes.map(n => n.x);
-      const minX = Math.min(...xs);
-      const maxX = Math.max(...xs);
-      const treeW = maxX - minX + nodeW;
-      const offsetX = currentX - minX + nodeW / 2;
-      xOffsets.push(offsetX + (minX + treeW / 2));
+      // All main-node IDs in this component — prevents a person from being rendered
+      // as a floating spouse in a sibling subtree when they're already a main node in their own.
+      const allCompNodeIds = new Set<string>();
+      for (const st of subTrees) for (const id of st.nodeIds) allCompNodeIds.add(id);
 
-      const subG = g.append('g').attr('transform', `translate(${offsetX}, 80)`);
+      const compStartX = currentX;
 
-      const subCoupleBarPairs = renderOrthogonalEdges(
-        subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
-        nodes, persons, relationships, nodeW, hGap,
-      );
+      subTrees.forEach((st, stIdx) => {
+        if (stIdx > 0) currentX += rootIntraGap;
+        const offsetX = currentX - st.minX + nodeW / 2;
+        const subG = g.append('g').attr('transform', `translate(${offsetX}, 80)`);
 
-      const nodeG = subG.selectAll('g.node')
-        .data(nodes)
-        .enter().append('g')
-        .attr('class', 'node')
-        .attr('transform', d => `translate(${d.x},${d.y})`)
-        .style('cursor', 'pointer')
-        .on('click', (_, d) => setSelected(d.data.person));
-
-      nodeG.each(function(d) {
-        const person = d.data.person;
-        appendNodeContent(
-          d3.select<SVGGElement, typeof d>(this),
-          person, 24,
-          person.id === comp.root.id ? 2 : 1,
-          TYPE_COLOR[person.type], TYPE_FILL[person.type],
-          svgDefs,
+        const subCoupleBarPairs = renderOrthogonalEdges(
+          subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
+          st.nodes, persons, relationships, nodeW, hGap,
         );
+
+        const nodeG = subG.selectAll('g.node')
+          .data(st.nodes)
+          .enter().append('g')
+          .attr('class', 'node')
+          .attr('transform', d => `translate(${d.x},${d.y})`)
+          .style('cursor', 'pointer')
+          .on('click', (_, d) => setSelected(d.data.person));
+
+        nodeG.each(function(d) {
+          const person = d.data.person;
+          appendNodeContent(
+            d3.select<SVGGElement, typeof d>(this),
+            person, 24,
+            comp.roots.some(r => r.id === person.id) ? 2 : 1,
+            TYPE_COLOR[person.type], TYPE_FILL[person.type],
+            svgDefs,
+          );
+        });
+
+        renderSpouseNodes(
+          subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
+          st.nodes, persons, relationships, null, nodeW, hGap,
+          setSelected, subCoupleBarPairs, svgDefs, allCompNodeIds,
+        );
+
+        currentX += st.treeW + nodeW / 2;
       });
 
-      renderSpouseNodes(subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>, nodes, persons, relationships, null, nodeW, hGap, setSelected, subCoupleBarPairs, svgDefs);
-
-      currentX += treeW + treeSepGap;
+      xOffsets.push((compStartX + currentX) / 2);
+      currentX += treeSepGap;
     });
 
     componentXRef.current = xOffsets;
@@ -566,7 +595,7 @@ export default function FamilyTreeView() {
               <div style={{ flex: 1, overflowY: 'auto' }}>
                 {findConnectedComponents(persons, relationships).map((comp, idx) => (
                   <div
-                    key={comp.root.id}
+                    key={comp.roots[0].id}
                     onClick={() => setFocusedComponentIdx(idx)}
                     style={{
                       padding: '9px 14px', cursor: 'pointer',
@@ -576,7 +605,7 @@ export default function FamilyTreeView() {
                     }}
                   >
                     <div style={{ fontSize: 13, color: focusedComponentIdx === idx ? colors.green : colors.text }}>
-                      {comp.root.name.split(' ')[0]}
+                      {comp.roots.slice(0, 2).map(r => r.name.split(' ')[0]).join(' & ')}{comp.roots.length > 2 ? ` +${comp.roots.length - 2}` : ''}
                     </div>
                     <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>
                       {comp.nodeCount} node{comp.nodeCount !== 1 ? 's' : ''}
