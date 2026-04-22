@@ -2,6 +2,7 @@ import { useRef, useEffect, useState, useCallback } from 'react';
 import * as d3 from 'd3';
 import type { Person, Relationship, RelationshipType } from '../types';
 import { colors } from '../theme/tokens';
+import { TYPE_COLOR, TYPE_FILL, appendSvgNode } from '../utils/personNode';
 import { getAllPersons } from '../db/PersonRepository';
 import { getAllRelationships } from '../db/RelationshipRepository';
 import PersonDetailPanel from '../components/PersonDetailPanel';
@@ -21,10 +22,6 @@ const EDGE_STYLE: Record<RelationshipType, { color: string; dash?: string; width
 type FilterState = Record<RelationshipType, boolean>;
 
 const ALL_TYPES: RelationshipType[] = ['parent', 'spouse', 'sibling', 'adopted', 'social'];
-
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
 
 export default function LivingNetworkView() {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -118,30 +115,9 @@ export default function LivingNetworkView() {
       .attr('stroke-dasharray', '3,3')
       .attr('opacity', 0.5);
 
-    const NODE_FILL = (d: SimNode) => d.type === 'living' ? 'rgba(60,179,113,0.12)' : d.type === 'historical' ? 'rgba(200,160,32,0.12)' : 'rgba(240,224,196,0.05)';
-    const NODE_STROKE = (d: SimNode) => d.type === 'living' ? colors.nodeLiving : d.type === 'historical' ? colors.nodeHistorical : colors.nodeUnknown;
-
     nodeG.each(function(d) {
       const sel = d3.select<SVGGElement, SimNode>(this);
-      const color = NODE_STROKE(d);
-      const sw = d.alwaysInSync ? 2 : 1.5;
-      if (d.avatarUrl) {
-        const clipId = `net-clip-${d.id}`;
-        svgDefs.append('clipPath').attr('id', clipId).append('circle').attr('r', 18);
-        sel.append('circle').attr('r', 20).attr('fill', 'transparent').attr('stroke', color).attr('stroke-width', sw);
-        sel.append('image')
-          .attr('href', d.avatarUrl)
-          .attr('x', -18).attr('y', -18).attr('width', 36).attr('height', 36)
-          .attr('preserveAspectRatio', 'xMidYMid slice')
-          .attr('clip-path', `url(#${clipId})`);
-      } else {
-        sel.append('circle').attr('r', 20).attr('fill', NODE_FILL(d)).attr('stroke', color).attr('stroke-width', sw);
-        sel.append('text')
-          .attr('text-anchor', 'middle').attr('dy', '0.35em')
-          .attr('font-size', 10).attr('font-family', "'Courier New', monospace").attr('font-weight', 'bold')
-          .attr('fill', color).attr('pointer-events', 'none')
-          .text(initials(d.name));
-      }
+      appendSvgNode(sel, d, 20, d.alwaysInSync ? 2 : 1.5, TYPE_COLOR[d.type], TYPE_FILL[d.type], svgDefs, false);
     });
 
     const NODE_R = 20;

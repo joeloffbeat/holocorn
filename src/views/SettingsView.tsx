@@ -13,9 +13,7 @@ export function setPrimaryPersonId(id: string): void {
   localStorage.setItem(PRIMARY_PERSON_KEY, id);
 }
 
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
+import PersonAvatar from '../components/PersonAvatar';
 
 export default function SettingsView() {
   const [persons, setPersons] = useState<Person[]>([]);
@@ -68,16 +66,7 @@ export default function SettingsView() {
               border: `1px solid ${colors.greenBorder}`,
               marginBottom: 20,
             }}>
-              <div style={{
-                width: 36, height: 36, borderRadius: '50%',
-                background: 'rgba(60,179,113,0.12)',
-                border: `1.5px solid ${colors.nodeLiving}`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 14, color: colors.nodeLiving,
-                fontFamily: "'Courier New', monospace", fontWeight: 'bold', flexShrink: 0,
-              }}>
-                {initials(primary.name)}
-              </div>
+              <PersonAvatar person={primary} size={36} />
               <div>
                 <div style={{ fontSize: 13, color: colors.green }}>{primary.name}</div>
                 <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 3, letterSpacing: 1 }}>

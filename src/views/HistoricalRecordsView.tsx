@@ -3,10 +3,7 @@ import type { Person } from '../types';
 import { colors } from '../theme/tokens';
 import { getAllPersons } from '../db/PersonRepository';
 import { formatDateShort } from '../utils/dates';
-
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
+import PersonAvatar from '../components/PersonAvatar';
 
 export default function HistoricalRecordsView() {
   const [persons, setPersons] = useState<Person[]>([]);
@@ -58,14 +55,7 @@ export default function HistoricalRecordsView() {
                 background: expandedId === person.id ? 'rgba(200,160,32,0.04)' : 'transparent',
               }}
             >
-              <div style={{
-                width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
-                background: 'rgba(200,160,32,0.1)', border: `1px solid ${colors.nodeHistorical}`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 13, fontWeight: 'bold', color: colors.nodeHistorical,
-              }}>
-                {initials(person.name)}
-              </div>
+              <PersonAvatar person={person} size={34} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, color: colors.text }}>{person.name}</div>
                 <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 2 }}>

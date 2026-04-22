@@ -11,6 +11,7 @@ import PersonDetailPanel from '../components/PersonDetailPanel';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import { getSunSign, getMoonSign, ZODIAC_SIGNS, SIGN_GLYPH, SIGN_LABEL } from '../utils/astrology';
 import type { ZodiacSign } from '../utils/astrology';
+import PersonAvatar from '../components/PersonAvatar';
 
 type PersonTypeFilter = 'all' | 'living' | 'historical' | 'unknown';
 type ZodiacFilterMode = 'sun' | 'moon' | 'rising';
@@ -20,10 +21,6 @@ const TYPE_COLOR: Record<Person['type'], string> = {
   historical: colors.nodeHistorical,
   unknown: 'rgba(240,224,196,0.3)',
 };
-
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
 
 export default function PersonListView() {
   const [persons, setPersons] = useState<Person[]>([]);
@@ -203,20 +200,7 @@ export default function PersonListView() {
                 transition: 'all 0.1s',
               }}
             >
-              {/* Avatar */}
-              {person.avatarUrl ? (
-                <img src={person.avatarUrl} alt={person.name} style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', border: `1px solid ${TYPE_COLOR[person.type]}`, flexShrink: 0 }} />
-              ) : (
-                <div style={{
-                  width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
-                  background: `rgba(${person.type === 'living' ? '60,179,113' : person.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
-                  border: `1px solid ${TYPE_COLOR[person.type]}`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 13, fontWeight: 'bold', color: TYPE_COLOR[person.type],
-                }}>
-                  {initials(person.name)}
-                </div>
-              )}
+              <PersonAvatar person={person} size={34} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {person.name}

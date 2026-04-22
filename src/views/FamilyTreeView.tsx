@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import * as d3 from 'd3';
 import type { Person, Relationship } from '../types';
 import { colors } from '../theme/tokens';
+import { TYPE_COLOR, TYPE_FILL, appendSvgNode } from '../utils/personNode';
 import { getAllPersons } from '../db/PersonRepository';
 import { getAllRelationships } from '../db/RelationshipRepository';
 import PersonDetailPanel from '../components/PersonDetailPanel';
@@ -15,17 +16,6 @@ interface TreeNode {
   children: TreeNode[];
 }
 
-const TYPE_COLOR: Record<Person['type'], string> = {
-  living: colors.nodeLiving,
-  historical: colors.nodeHistorical,
-  unknown: 'rgba(240,224,196,0.3)',
-};
-
-const TYPE_FILL: Record<Person['type'], string> = {
-  living: 'rgba(60,179,113,0.12)',
-  historical: 'rgba(200,160,32,0.12)',
-  unknown: 'rgba(240,224,196,0.05)',
-};
 
 function buildTree(rootId: string, persons: Person[], relationships: Relationship[], visited = new Set<string>()): TreeNode | null {
   if (visited.has(rootId)) return null;
@@ -61,47 +51,6 @@ function countNodes(node: TreeNode): number {
   return 1 + node.children.reduce((s, c) => s + countNodes(c), 0);
 }
 
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
-
-/**
- * Appends circle + avatar/initials + name label to a node group.
- * If person has an avatarUrl the image is clipped to a circle; otherwise initials are shown.
- */
-function appendNodeContent(
-  g: d3.Selection<SVGGElement, any, any, any>,
-  person: Person,
-  r: number,
-  strokeWidth: number,
-  color: string,
-  fill: string,
-  defs: d3.Selection<SVGDefsElement, unknown, null, undefined>,
-) {
-  if (person.avatarUrl) {
-    const clipId = `clip-${person.id}`;
-    defs.append('clipPath').attr('id', clipId).append('circle').attr('r', r - 2);
-    g.append('circle').attr('r', r).attr('fill', 'transparent').attr('stroke', color).attr('stroke-width', strokeWidth);
-    g.append('image')
-      .attr('href', person.avatarUrl)
-      .attr('x', -(r - 2)).attr('y', -(r - 2))
-      .attr('width', (r - 2) * 2).attr('height', (r - 2) * 2)
-      .attr('preserveAspectRatio', 'xMidYMid slice')
-      .attr('clip-path', `url(#${clipId})`);
-  } else {
-    g.append('circle').attr('r', r).attr('fill', fill).attr('stroke', color).attr('stroke-width', strokeWidth);
-    g.append('text')
-      .attr('text-anchor', 'middle').attr('dy', '0.35em')
-      .attr('fill', color).attr('font-size', 11)
-      .attr('font-family', "'Courier New', monospace").attr('font-weight', 'bold')
-      .text(initials(person.name));
-  }
-  g.append('text')
-    .attr('text-anchor', 'middle').attr('dy', r + 18)
-    .attr('fill', 'rgba(240,224,196,0.5)').attr('font-size', 9)
-    .attr('font-family', "'Courier New', monospace")
-    .text(person.name.split(' ')[0]);
-}
 
 /** Computes horizontal space needed to render the ancestor subtree above a person without overlapping. */
 function ancestorWidth(personId: string, relationships: Relationship[], visited: Set<string>, nodeW: number, hGap: number): number {
@@ -157,7 +106,7 @@ function renderAncestorChain(
 
     const pg = g.append('g').attr('transform', `translate(${x},${parentY})`)
       .style('cursor', 'pointer').on('click', () => onSelect(parent));
-    appendNodeContent(pg, parent, 24, 1, TYPE_COLOR[parent.type], TYPE_FILL[parent.type], defs);
+    appendSvgNode(pg, parent, 24, 1, TYPE_COLOR[parent.type], TYPE_FILL[parent.type], defs);
     renderAncestorChain(g, pid, x, parentY, persons, relationships, renderedIds, onSelect, defs, nodeW, hGap);
 
   } else {
@@ -193,7 +142,7 @@ function renderAncestorChain(
     ]) {
       const pg = g.append('g').attr('transform', `translate(${px},${parentY})`)
         .style('cursor', 'pointer').on('click', () => onSelect(parent));
-      appendNodeContent(pg, parent, 24, 1, TYPE_COLOR[parent.type], TYPE_FILL[parent.type], defs);
+      appendSvgNode(pg, parent, 24, 1, TYPE_COLOR[parent.type], TYPE_FILL[parent.type], defs);
       renderAncestorChain(g, pid, px, parentY, persons, relationships, renderedIds, onSelect, defs, nodeW, hGap);
     }
   }
@@ -259,7 +208,7 @@ function renderSpouseNodes(
 
       const spouseColor = TYPE_COLOR[spouse.type];
       const spouseFill = TYPE_FILL[spouse.type];
-      appendNodeContent(spouseG, spouse, 24, 1, spouseColor, spouseFill, defs);
+      appendSvgNode(spouseG, spouse, 24, 1, spouseColor, spouseFill, defs);
       spouseG.select<SVGCircleElement>('circle').attr('stroke-dasharray', '3,2');
 
       if (showAncestors) {
@@ -491,7 +440,7 @@ export default function FamilyTreeView() {
 
     nodeG.each(function(d) {
       const person = d.data.person;
-      appendNodeContent(
+      appendSvgNode(
         d3.select<SVGGElement, typeof d>(this),
         person, 24,
         person.id === basePerson?.id ? 2 : 1,
@@ -583,7 +532,7 @@ export default function FamilyTreeView() {
 
       nodeG.each(function(d) {
         const person = d.data.person;
-        appendNodeContent(
+        appendSvgNode(
           d3.select<SVGGElement, typeof d>(this),
           person, 24,
           person.id === tree.person.id ? 2 : 1,

@@ -31,9 +31,7 @@ const REL_TYPE_LABEL: Record<string, string> = {
   social: 'social',
 };
 
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
+import PersonAvatar from './PersonAvatar';
 
 function InteractionHeatmap({ interactions }: { interactions: Interaction[] }) {
   const dates = new Set(interactions.map(i => i.date));
@@ -162,24 +160,7 @@ export default function PersonDetailPanel({ person, onEdit, onDelete, onPersonCh
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
         {/* Avatar + name */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          {person.avatarUrl ? (
-            <img
-              src={person.avatarUrl}
-              alt={person.name}
-              style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: `1px solid ${avatarColor}`, flexShrink: 0 }}
-            />
-          ) : (
-            <div style={{
-              width: 48, height: 48, borderRadius: '50%',
-              background: `rgba(${avatarColor === colors.nodeLiving ? '60,179,113' : avatarColor === colors.nodeHistorical ? '200,160,32' : '240,224,196'},0.12)`,
-              border: `1px solid ${avatarColor}`,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 14, fontWeight: 'bold', color: avatarColor,
-              flexShrink: 0,
-            }}>
-              {initials(person.name)}
-            </div>
-          )}
+          <PersonAvatar person={person} size={48} color={avatarColor} />
           <div>
             <div style={{ fontSize: 15, fontWeight: 'bold', color: colors.text, lineHeight: 1.2 }}>{person.name}</div>
             <div style={{ fontSize: 11, marginTop: 4, display: 'flex', gap: 6, alignItems: 'center' }}>

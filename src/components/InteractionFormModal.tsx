@@ -13,9 +13,7 @@ interface Props {
 
 const TYPES: InteractionType[] = ['call', 'message', 'meetup', 'other'];
 
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
+import PersonAvatar from './PersonAvatar';
 
 export default function InteractionFormModal({ personId, personName, interaction, onSave, onClose }: Props) {
   const isEdit = !!interaction;
@@ -140,7 +138,7 @@ export default function InteractionFormModal({ personId, personName, interaction
                       fontSize: 11, cursor: 'pointer', letterSpacing: 0.5,
                     }}
                   >
-                    {initials(p.name)} {p.name.split(' ')[0]}
+                    <PersonAvatar person={p} size={20} style={{ display: 'inline-block' }} /> {p.name.split(' ')[0]}
                     <span style={{ fontSize: 12, opacity: 0.7 }}>×</span>
                   </span>
                 ))}

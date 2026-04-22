@@ -27,15 +27,8 @@ function pulseLabel(days: number | null): string {
   return `${days}d ago`;
 }
 
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
-}
-
-const TYPE_COLOR: Record<Person['type'], string> = {
-  living: colors.nodeLiving,
-  historical: colors.nodeHistorical,
-  unknown: 'rgba(240,224,196,0.3)',
-};
+import PersonAvatar from '../components/PersonAvatar';
+import { TYPE_COLOR } from '../utils/personNode';
 
 export default function PulseMonitorView() {
   const [persons, setPersons] = useState<Person[]>([]);
@@ -154,16 +147,7 @@ export default function PulseMonitorView() {
                 background: pulseColor(days),
                 boxShadow: `0 0 6px ${pulseColor(days)}`,
               }} />
-              {/* Avatar */}
-              <div style={{
-                width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-                background: `rgba(${p.type === 'living' ? '60,179,113' : p.type === 'historical' ? '200,160,32' : '240,224,196'},0.1)`,
-                border: `1px solid ${TYPE_COLOR[p.type]}`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 12, fontWeight: 'bold', color: TYPE_COLOR[p.type],
-              }}>
-                {initials(p.name)}
-              </div>
+              <PersonAvatar person={p} size={32} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                   <span style={{ fontSize: 14, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
