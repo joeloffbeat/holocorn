@@ -112,6 +112,85 @@ function appendNodeContent(
     .text(person.name.split(' ')[0]);
 }
 
+/**
+ * Recursively renders the ancestor chain of a person above their node position.
+ * If they have one parent, it's directly above. If two, they're shown as a couple
+ * with a dashed couple bar. Recurses upward until no more known parents.
+ */
+function renderAncestorChain(
+  g: d3.Selection<SVGGElement, unknown, null, undefined>,
+  personId: string,
+  x: number,
+  y: number,
+  persons: Person[],
+  relationships: Relationship[],
+  renderedIds: Set<string>,
+  onSelect: (p: Person) => void,
+  defs: d3.Selection<SVGDefsElement, unknown, null, undefined>,
+  nodeW: number,
+  hGap: number,
+) {
+  const step = 130; // nodeH(50) + vGap(80)
+  const parentY = y - step;
+
+  const myParentIds = relationships
+    .filter(r => r.type === 'parent' && r.toId === personId)
+    .map(r => r.fromId)
+    .filter(id => !renderedIds.has(id));
+
+  if (myParentIds.length === 0) return;
+
+  if (myParentIds.length === 1) {
+    const pid = myParentIds[0];
+    const parent = persons.find(p => p.id === pid);
+    if (!parent) return;
+    renderedIds.add(pid);
+
+    g.append('line')
+      .attr('x1', x).attr('y1', parentY + 24)
+      .attr('x2', x).attr('y2', y - 24)
+      .attr('stroke', colors.edgeParent).attr('stroke-width', 1);
+
+    const pg = g.append('g').attr('transform', `translate(${x},${parentY})`)
+      .style('cursor', 'pointer').on('click', () => onSelect(parent));
+    appendNodeContent(pg, parent, 24, 1, TYPE_COLOR[parent.type], TYPE_FILL[parent.type], defs);
+    renderAncestorChain(g, pid, x, parentY, persons, relationships, renderedIds, onSelect, defs, nodeW, hGap);
+
+  } else {
+    const p1Id = myParentIds[0];
+    const p2Id = myParentIds[1];
+    const p1 = persons.find(p => p.id === p1Id);
+    const p2 = persons.find(p => p.id === p2Id);
+    if (!p1 || !p2) return;
+    renderedIds.add(p1Id);
+    renderedIds.add(p2Id);
+
+    const spread = nodeW + hGap;
+    const p1x = x - spread / 2;
+    const p2x = x + spread / 2;
+
+    g.append('line')
+      .attr('x1', p1x + 24).attr('y1', parentY)
+      .attr('x2', p2x - 24).attr('y2', parentY)
+      .attr('stroke', colors.edgeSpouse).attr('stroke-width', 1.5)
+      .attr('stroke-dasharray', '4,3');
+    g.append('line')
+      .attr('x1', x).attr('y1', parentY)
+      .attr('x2', x).attr('y2', y - 24)
+      .attr('stroke', colors.edgeParent).attr('stroke-width', 1);
+
+    for (const [pid, px, parent] of [
+      [p1Id, p1x, p1] as [string, number, Person],
+      [p2Id, p2x, p2] as [string, number, Person],
+    ]) {
+      const pg = g.append('g').attr('transform', `translate(${px},${parentY})`)
+        .style('cursor', 'pointer').on('click', () => onSelect(parent));
+      appendNodeContent(pg, parent, 24, 1, TYPE_COLOR[parent.type], TYPE_FILL[parent.type], defs);
+      renderAncestorChain(g, pid, px, parentY, persons, relationships, renderedIds, onSelect, defs, nodeW, hGap);
+    }
+  }
+}
+
 /** Returns an SVG path string connecting two node circles edge-to-edge. */
 function circleBorderPath(sx: number, sy: number, tx: number, ty: number, r = 24): string {
   const dx = tx - sx;
@@ -173,6 +252,9 @@ function renderSpouseNodes(
       const spouseFill = TYPE_FILL[spouse.type];
       appendNodeContent(spouseG, spouse, 24, 1, spouseColor, spouseFill, defs);
       spouseG.select<SVGCircleElement>('circle').attr('stroke-dasharray', '3,2');
+
+      // Render the spouse's ancestor chain above their floating node
+      renderAncestorChain(g, spouseId, sx, sy, persons, relationships, renderedIds, onSelect, defs, nodeW, hGap);
     }
   });
 }
@@ -324,6 +406,7 @@ export default function FamilyTreeView() {
   const [persons, setPersons] = useState<Person[]>([]);
   const [relationships, setRelationships] = useState<Relationship[]>([]);
   const [basePerson, setBasePerson] = useState<Person | null>(null);
+  const [baseCouple, setBaseCouple] = useState<{ p1: Person; p2: Person } | null>(null);
   const [selected, setSelected] = useState<Person | null>(null);
   const [showBasePicker, setShowBasePicker] = useState(false);
   const [editTarget, setEditTarget] = useState<Person | null>(null);
@@ -539,81 +622,55 @@ export default function FamilyTreeView() {
     const components = findConnectedComponents(persons, relationships);
     let currentX = 0;
     const xOffsets: number[] = [];
-    const rootIntraGap = 80; // gap between sibling lineages within the same component
 
     components.forEach(comp => {
-      // Build all subtrees for this component first so we can collect all main-node IDs
-      // and pass them to renderSpouseNodes to prevent double-rendering cross-lineage spouses.
-      interface SubTree {
-        rootPerson: Person;
-        nodes: d3.HierarchyPointNode<TreeNode>[];
-        nodeIds: Set<string>;
-        minX: number;
-        treeW: number;
-      }
-      const subTrees: SubTree[] = [];
-      const globalClaimed = new Set<string>();
-      for (const rootPerson of comp.roots) {
-        const tree = buildTree(rootPerson.id, persons, relationships, new Set(), globalClaimed);
-        if (!tree) continue;
-        const hierarchy = d3.hierarchy(tree, n => n.children.length ? n.children : null);
-        d3.tree<TreeNode>().nodeSize([nodeW + hGap, nodeH + vGap])(hierarchy);
-        const nodes = hierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
-        const xs = nodes.map(n => n.x);
-        const minX = Math.min(...xs);
-        const maxX = Math.max(...xs);
-        subTrees.push({ rootPerson, nodes, nodeIds: new Set(nodes.map(n => n.data.person.id)), minX, treeW: maxX - minX + nodeW });
-      }
+      const tree = buildTree(comp.roots[0].id, persons, relationships);
+      if (!tree) { xOffsets.push(currentX); return; }
 
-      if (subTrees.length === 0) { xOffsets.push(currentX); return; }
+      const hierarchy = d3.hierarchy(tree, n => n.children.length ? n.children : null);
+      d3.tree<TreeNode>().nodeSize([nodeW + hGap, nodeH + vGap])(hierarchy);
 
-      // All main-node IDs in this component — prevents a person from being rendered
-      // as a floating spouse in a sibling subtree when they're already a main node in their own.
-      const allCompNodeIds = new Set<string>();
-      for (const st of subTrees) for (const id of st.nodeIds) allCompNodeIds.add(id);
+      const nodes = hierarchy.descendants() as d3.HierarchyPointNode<TreeNode>[];
+      const xs = nodes.map(n => n.x);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const treeW = maxX - minX + nodeW;
+      const offsetX = currentX - minX + nodeW / 2;
+      xOffsets.push(offsetX + (minX + treeW / 2));
 
-      const compStartX = currentX;
+      const subG = g.append('g').attr('transform', `translate(${offsetX}, 80)`);
 
-      subTrees.forEach((st, stIdx) => {
-        if (stIdx > 0) currentX += rootIntraGap;
-        const offsetX = currentX - st.minX + nodeW / 2;
-        const subG = g.append('g').attr('transform', `translate(${offsetX}, 80)`);
+      const subCoupleBarPairs = renderOrthogonalEdges(
+        subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
+        nodes, persons, relationships, nodeW, hGap,
+      );
 
-        const subCoupleBarPairs = renderOrthogonalEdges(
-          subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
-          st.nodes, persons, relationships, nodeW, hGap,
+      const nodeG = subG.selectAll('g.node')
+        .data(nodes)
+        .enter().append('g')
+        .attr('class', 'node')
+        .attr('transform', d => `translate(${d.x},${d.y})`)
+        .style('cursor', 'pointer')
+        .on('click', (_, d) => setSelected(d.data.person));
+
+      nodeG.each(function(d) {
+        const person = d.data.person;
+        appendNodeContent(
+          d3.select<SVGGElement, typeof d>(this),
+          person, 24,
+          person.id === comp.roots[0].id ? 2 : 1,
+          TYPE_COLOR[person.type], TYPE_FILL[person.type],
+          svgDefs,
         );
-
-        const nodeG = subG.selectAll('g.node')
-          .data(st.nodes)
-          .enter().append('g')
-          .attr('class', 'node')
-          .attr('transform', d => `translate(${d.x},${d.y})`)
-          .style('cursor', 'pointer')
-          .on('click', (_, d) => setSelected(d.data.person));
-
-        nodeG.each(function(d) {
-          const person = d.data.person;
-          appendNodeContent(
-            d3.select<SVGGElement, typeof d>(this),
-            person, 24,
-            comp.roots.some(r => r.id === person.id) ? 2 : 1,
-            TYPE_COLOR[person.type], TYPE_FILL[person.type],
-            svgDefs,
-          );
-        });
-
-        renderSpouseNodes(
-          subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
-          st.nodes, persons, relationships, null, nodeW, hGap,
-          setSelected, subCoupleBarPairs, svgDefs, allCompNodeIds,
-        );
-
-        currentX += st.treeW + nodeW / 2;
       });
 
-      xOffsets.push((compStartX + currentX) / 2);
-      currentX += treeSepGap;
+      renderSpouseNodes(
+        subG as unknown as d3.Selection<SVGGElement, unknown, null, undefined>,
+        nodes, persons, relationships, null, nodeW, hGap,
+        setSelected, subCoupleBarPairs, svgDefs,
+      );
+
+      currentX += treeW + treeSepGap;
     });
 
     componentXRef.current = xOffsets;
@@ -660,7 +717,11 @@ export default function FamilyTreeView() {
           </span>
           {treeMode === 'base' && basePerson && (
             <span style={{ fontSize: 12, color: colors.textDim }}>
-              Base: <span style={{ color: colors.gold }}>{basePerson.name}</span>
+              Base: <span style={{ color: colors.gold }}>
+                {baseCouple
+                  ? `${baseCouple.p1.name.split(' ')[0]} & ${baseCouple.p2.name.split(' ')[0]}`
+                  : basePerson.name}
+              </span>
             </span>
           )}
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
@@ -688,7 +749,7 @@ export default function FamilyTreeView() {
                   padding: '5px 14px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
                 }}
               >
-                CHANGE BASE PARENT
+                CHANGE BASE COUPLE
               </button>
             )}
           </div>
@@ -750,26 +811,62 @@ export default function FamilyTreeView() {
             <div onClick={e => e.stopPropagation()} style={{
               background: colors.sidebar,
               border: `1px solid ${colors.goldBorder}`,
-              width: 340, maxHeight: 480,
+              width: 380, maxHeight: 500,
               display: 'flex', flexDirection: 'column',
             }}>
               <div style={{ padding: '16px 18px', fontSize: 12, color: colors.gold, letterSpacing: 2, borderBottom: `1px solid ${colors.goldBorder}` }}>
-                // SELECT BASE PARENT
+                // SELECT BASE COUPLE
               </div>
               <div style={{ flex: 1, overflowY: 'auto' }}>
+                {/* Couples */}
+                {relationships.filter(r => r.type === 'spouse').length > 0 && (
+                  <div style={{ padding: '7px 18px 4px', fontSize: 10, color: colors.textFaint, letterSpacing: 2 }}>COUPLES</div>
+                )}
+                {relationships.filter(r => r.type === 'spouse').map(r => {
+                  const p1 = persons.find(p => p.id === r.fromId);
+                  const p2 = persons.find(p => p.id === r.toId);
+                  if (!p1 || !p2) return null;
+                  const isActive = baseCouple && basePerson?.id === p1.id && baseCouple.p2.id === p2.id;
+                  return (
+                    <div
+                      key={r.id}
+                      onClick={() => { setBasePerson(p1); setBaseCouple({ p1, p2 }); setShowBasePicker(false); }}
+                      style={{
+                        padding: '10px 18px', cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', gap: 8,
+                        color: isActive ? colors.green : colors.text,
+                        borderBottom: `1px solid rgba(200,160,32,0.06)`,
+                        background: isActive ? 'rgba(60,179,113,0.06)' : 'transparent',
+                        fontSize: 14,
+                      }}
+                    >
+                      <span style={{ color: colors.goldDim, fontSize: 13 }}>♡</span>
+                      <div>
+                        <div>{p1.name.split(' ')[0]} & {p2.name.split(' ')[0]}</div>
+                        <div style={{ fontSize: 11, color: colors.textFaint, marginTop: 1 }}>
+                          {p1.name} / {p2.name}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                {/* Individuals fallback */}
+                <div style={{ padding: '8px 18px 4px', fontSize: 10, color: colors.textFaint, letterSpacing: 2, borderTop: `1px solid rgba(200,160,32,0.08)`, marginTop: 4 }}>
+                  INDIVIDUALS
+                </div>
                 {persons.map(p => (
                   <div
                     key={p.id}
-                    onClick={() => { setBasePerson(p); setShowBasePicker(false); }}
+                    onClick={() => { setBasePerson(p); setBaseCouple(null); setShowBasePicker(false); }}
                     style={{
-                      padding: '10px 18px', cursor: 'pointer', fontSize: 14,
-                      color: basePerson?.id === p.id ? colors.green : colors.text,
-                      borderBottom: `1px solid rgba(200,160,32,0.06)`,
-                      background: basePerson?.id === p.id ? 'rgba(60,179,113,0.06)' : 'transparent',
+                      padding: '9px 18px', cursor: 'pointer', fontSize: 13,
+                      color: !baseCouple && basePerson?.id === p.id ? colors.green : colors.textFaint,
+                      borderBottom: `1px solid rgba(200,160,32,0.04)`,
+                      background: !baseCouple && basePerson?.id === p.id ? 'rgba(60,179,113,0.04)' : 'transparent',
                     }}
                   >
                     {p.name}
-                    <span style={{ fontSize: 11, color: colors.textFaint, marginLeft: 8 }}>{p.type}</span>
+                    <span style={{ fontSize: 11, color: 'rgba(240,224,196,0.2)', marginLeft: 8 }}>{p.type}</span>
                   </div>
                 ))}
               </div>
