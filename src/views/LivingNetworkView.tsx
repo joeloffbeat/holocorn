@@ -61,6 +61,7 @@ export default function LivingNetworkView() {
     const width = svgRef.current.clientWidth || 800;
     const height = svgRef.current.clientHeight || 600;
 
+    const svgDefs = svg.append<SVGDefsElement>('defs');
     const g = svg.append('g');
     const zoom = d3.zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.1, 4])
@@ -117,18 +118,31 @@ export default function LivingNetworkView() {
       .attr('stroke-dasharray', '3,3')
       .attr('opacity', 0.5);
 
-    nodeG.append('circle')
-      .attr('r', 20)
-      .attr('fill', d => d.type === 'living' ? 'rgba(60,179,113,0.12)' : d.type === 'historical' ? 'rgba(200,160,32,0.12)' : 'rgba(240,224,196,0.05)')
-      .attr('stroke', d => d.type === 'living' ? colors.nodeLiving : d.type === 'historical' ? colors.nodeHistorical : colors.nodeUnknown)
-      .attr('stroke-width', d => d.alwaysInSync ? 2 : 1.5);
+    const NODE_FILL = (d: SimNode) => d.type === 'living' ? 'rgba(60,179,113,0.12)' : d.type === 'historical' ? 'rgba(200,160,32,0.12)' : 'rgba(240,224,196,0.05)';
+    const NODE_STROKE = (d: SimNode) => d.type === 'living' ? colors.nodeLiving : d.type === 'historical' ? colors.nodeHistorical : colors.nodeUnknown;
 
-    nodeG.append('text')
-      .attr('text-anchor', 'middle').attr('dy', '0.35em')
-      .attr('font-size', 10).attr('font-family', "'Courier New', monospace").attr('font-weight', 'bold')
-      .attr('fill', d => d.type === 'living' ? colors.nodeLiving : d.type === 'historical' ? colors.nodeHistorical : colors.nodeUnknown)
-      .attr('pointer-events', 'none')
-      .text(d => initials(d.name));
+    nodeG.each(function(d) {
+      const sel = d3.select<SVGGElement, SimNode>(this);
+      const color = NODE_STROKE(d);
+      const sw = d.alwaysInSync ? 2 : 1.5;
+      if (d.avatarUrl) {
+        const clipId = `net-clip-${d.id}`;
+        svgDefs.append('clipPath').attr('id', clipId).append('circle').attr('r', 18);
+        sel.append('circle').attr('r', 20).attr('fill', 'transparent').attr('stroke', color).attr('stroke-width', sw);
+        sel.append('image')
+          .attr('href', d.avatarUrl)
+          .attr('x', -18).attr('y', -18).attr('width', 36).attr('height', 36)
+          .attr('preserveAspectRatio', 'xMidYMid slice')
+          .attr('clip-path', `url(#${clipId})`);
+      } else {
+        sel.append('circle').attr('r', 20).attr('fill', NODE_FILL(d)).attr('stroke', color).attr('stroke-width', sw);
+        sel.append('text')
+          .attr('text-anchor', 'middle').attr('dy', '0.35em')
+          .attr('font-size', 10).attr('font-family', "'Courier New', monospace").attr('font-weight', 'bold')
+          .attr('fill', color).attr('pointer-events', 'none')
+          .text(initials(d.name));
+      }
+    });
 
     const NODE_R = 20;
     simulation.on('tick', () => {
